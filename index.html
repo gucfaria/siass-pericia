@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perícia SIASS — CEFET-MG</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1c2320;--mute:#6b736f;--line:#e0ded5;--ok:#1f5f5b;--okbg:#e2efec;--alt:#a8461f;--altbg:#f9e7dd}
+*{box-sizing:border-box}
+body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{position:sticky;top:0;z-index:5;background:rgba(244,243,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+h1{font-size:16px;margin:0 10px 0 0;font-weight:600;letter-spacing:-.01em}
+.lbl{font-size:12px;color:var(--mute);margin-right:4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--mute)}
+.seg button.on{background:var(--ink);color:#fff}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.primary:hover{filter:brightness(1.1)}
+.spacer{flex:1}
+main{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:20px;padding:20px;max-width:1440px;margin:0 auto}
+#sections{display:flex;flex-direction:column;gap:12px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px 14px}
+.sec.off .body{opacity:.35;pointer-events:none}
+.sechead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sechead h2{font-size:14px;margin:0;font-weight:600;flex:1}
+.num{color:var(--mute);font-weight:500;margin-right:6px;font-variant-numeric:tabular-nums}
+.mini{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--mute)}
+.mini:hover{color:var(--ink);border-color:var(--ink)}
+.grp{display:flex;gap:10px;padding:4px 0;align-items:flex-start}
+.glabel{width:118px;flex:none;color:var(--mute);font-size:12px;padding-top:6px;line-height:1.25}
+.glabel small{display:block;font-size:10.5px;opacity:.75}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink);transition:background .1s,border-color .1s}
+.chip:hover{border-color:#9aa19d}
+.chip.on.n{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:500}
+.chip.on.a{background:var(--altbg);border-color:var(--alt);color:var(--alt);font-weight:500}
+.free{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;resize:vertical;min-height:34px;background:#fbfbf9}
+.free:focus{outline:none;border-color:var(--ok);background:#fff}
+aside{position:sticky;top:74px;align-self:start;display:flex;flex-direction:column;gap:10px}
+.outhead{display:flex;align-items:center;gap:8px}
+.outhead h2{font-size:14px;margin:0;flex:1}
+#count{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+#out{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-family:'IBM Plex Serif',Georgia,serif;font-size:15px;line-height:1.62;white-space:pre-wrap;max-height:calc(100vh - 170px);overflow:auto;min-height:200px}
+#out:empty::before{content:"Selecione as opções ao lado.";color:var(--mute)}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--mute);cursor:pointer}
+.legend{font-size:12px;color:var(--mute);display:flex;gap:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#fab{display:none}
+/* ── Divisão para o SIASS ── */
+.siass{max-width:1440px;margin:0 auto 40px;padding:0 20px}
+.siass-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.siass-head h2{font-size:15px;margin:0;color:#1a5c4a}
+.siass-in{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.siass-in label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:500}
+.siass-in small{font-weight:400;color:var(--mute)}
+.siass-in textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;background:#fff}
+.siass-opts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0}
+.siass-stats{font-size:12px;color:var(--mute);margin-bottom:8px}
+.siass-blocos{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+.sb{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.sb-hd{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#f6f5f0;border-bottom:1px solid var(--line);font-size:12px}
+.sb-hd b{font-size:11px;background:#e0f2ec;color:#1a5c4a;border-radius:99px;padding:2px 8px}
+.sb-bar{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.sb-bar i{display:block;height:100%;background:#1a5c4a}
+.sb-bar.over i{background:#b45309}
+.sb-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--mute)}
+.sb-row input[type=range]{flex:1}
+.sb-row select{flex:1;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;color:#1a5c4a;background:#fff}
+.sb-warn{color:#b45309;background:#fef3c7;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.sb-body{padding:8px 10px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;max-height:150px;overflow:auto}
+.sb-forcada{font-size:10.5px;color:#5c56b0;background:#eeecfc;border-radius:4px;padding:1px 6px}
+.siass-bm{margin-top:12px;border:1.5px dashed #a7d9c8;background:#e0f2ec;border-radius:12px;padding:12px}
+#sBms{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.bm-z{background:#fff;border:1px solid #a7d9c8;border-radius:10px;padding:10px 12px;font-size:12px}
+.bm-z p{margin:0 0 6px;color:var(--mute)}
+.bm-link{display:inline-block;background:#1a5c4a;color:#fff;text-decoration:none;padding:8px 16px;border-radius:7px;font-size:13px;font-weight:500;cursor:grab}
+@media(max-width:960px){.siass-in{grid-template-columns:1fr}}
+
+@media(max-width:960px){
+ main{grid-template-columns:1fr;padding:12px}
+ aside{position:static}
+ #out{max-height:none}
+ .grp{flex-direction:column;gap:4px}
+ .glabel{width:auto;padding-top:0}
+ #fab{display:block;position:fixed;right:16px;bottom:16px;z-index:10;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Perícia SIASS</h1>
+  <span><span class="lbl">Formato</span>
+    <span class="seg" id="format"><button data-v="corrido" class="on">Texto corrido</button><button data-v="topicos">Por tópicos</button></span></span>
+  <span><span class="lbl">Títulos</span>
+    <span class="seg" id="titulos" title="Por exame: “Exame do estado mental:”, “Exame físico:”… · Exame pericial: um título só para estado mental + exame físico"><button data-v="nao">Nenhum</button><button data-v="sep">Por exame</button><button data-v="pericial">Exame pericial</button></span></span>
+  <span class="spacer"></span>
+  <button class="btn" id="allNormal">Tudo normal</button>
+  <button class="btn" id="clearAll">Limpar tudo</button>
+</header>
+
+<main>
+  <div id="sections"></div>
+  <aside>
+    <div class="outhead">
+      <h2>Texto gerado</h2>
+      <span id="count">0 caracteres</span>
+      <button class="btn primary" id="copy">Copiar</button>
+    </div>
+    <div id="out"></div>
+    <div class="legend"><span><span class="dot" style="background:var(--ok)"></span>sem alteração</span><span><span class="dot" style="background:var(--alt)"></span>alterado</span><span>Clique de novo para desmarcar.</span></div>
+  </aside>
+</main>
+<section class="siass" id="siass">
+  <div class="siass-head">
+    <h2>🏥 Divisão para o SIASS</h2>
+    <span class="lbl">Texto anterior + exame + texto posterior → blocos no limite de cada campo → bookmarklets que colam no formulário.</span>
+  </div>
+  <div class="siass-in">
+    <label><span>Texto antes do exame <small>anamnese / evolução (opcional)</small></span>
+      <textarea id="sTxtAntes" rows="4" placeholder="Cole aqui a anamnese ou evolução…"></textarea></label>
+    <label><span>Texto depois do exame <small>conduta / observações (opcional)</small></span>
+      <textarea id="sTxtDepois" rows="3" placeholder="Opcional…"></textarea></label>
+  </div>
+  <div class="siass-opts">
+    <label class="chk"><input type="checkbox" id="sExNovo" checked> Exame começa em novo campo</label>
+    <label class="chk"><input type="checkbox" id="sDepNovo" checked> Texto posterior começa em novo campo</label>
+    <label class="chk"><input type="checkbox" id="sReticencias"> Marcar continuação com “...”</label>
+    <span class="lbl">Quebra manual de campo: digite <b>//</b> separado por espaços ou numa linha própria (o “§” é tratado como texto normal).</span>
+  </div>
+  <div class="siass-stats" id="sStats"></div>
+  <div id="sBlocos" class="siass-blocos"></div>
+  <div class="siass-bm">
+    <div id="sBms"></div>
+    <p class="lbl">⟳ Os bookmarklets se atualizam a cada mudança. Arraste para a barra de favoritos e clique com o formulário do SIASS aberto. Nenhum bookmarklet envia o formulário — revise e clique em Gravar.</p>
+  </div>
+</section>
+<button class="btn primary" id="fab">Copiar texto</button>
+<div id="toast"></div>
+
+<script>
+/* ==== EXPSI-CORE BEGIN ====
+   Núcleo do Gerador de Exame Psíquico — compartilhado entre o "Gerador de Exame Psíquico.html"
+   (fonte da verdade) e o hub_clinico.html (aba Estruturado). NÃO edite a cópia do Hub:
+   edite o Gerador e rode `python3 sincronizar_examepsi.py` (copia este bloco entre os marcadores).
+   API: EXPSI.novoEstado(), EXPSI.montar(root, st, onChange, opts), EXPSI.textoPsiquico(st, fmt),
+        EXPSI.textoFisico(st), EXPSI.textoCompl(st, soNovos), EXPSI.textoModalidade(st),
+        EXPSI.tudoNormal(st), EXPSI.limparTudo(st), EXPSI.repintar().
+   Estado 100% serializável (arrays, não Sets) — pode ir para localStorage/JSON. */
+const EXPSI = (function(){
+'use strict';
+/* Convenções nos fragmentos:  @ → o/a conforme o sexo;  {masc|fem} → forma por extenso. */
+const o = (l, f, n) => ({ l, f: f ?? l, n: !!n });
+const N = 1;
+
+const SECTIONS = [
+ { id:'apar', title:'Apresentação', lead:'Apresenta-se', groups:[
+   { id:'comp', label:'Comparecimento', type:'single', opts:[ o('Sozinh@','desacompanhad@',N), o('Acompanhad@','acompanhad@',N), o('Trazid@ por terceiros','trazid@ por terceiros') ]},
+   { id:'hig', label:'Higiene', type:'single', opts:[ o('Adequada','em bom estado de higiene e cuidados pessoais',N), o('Parcialmente descuidada','com cuidados pessoais parcialmente negligenciados'), o('Precária','com higiene e cuidados pessoais precários') ]},
+   { id:'vest', label:'Vestes', type:'single', opts:[ o('Adequadas','com vestes adequadas ao contexto',N), o('Desalinhadas','com vestes desalinhadas'), o('Extravagantes','com vestes e adornos extravagantes'), o('Inadequadas','com vestes inadequadas ao contexto') ]},
+   { id:'idade', label:'Idade aparente', type:'single', opts:[ o('Compatível','aparentando idade compatível com a cronológica',N), o('Mais velh@','aparentando idade superior à cronológica'), o('Mais jovem','aparentando idade inferior à cronológica') ]},
+   { id:'outros', label:'Outros achados', type:'multi', free:true, opts:[ o('Emagrecid@','emagrecid@'), o('Sobrepeso','com sobrepeso aparente'), o('Odor etílico','com odor etílico'), o('Lesões de autolesão','com lesões compatíveis com autolesão'), o('Sinais de uso de substâncias','com sinais sugestivos de uso recente de substâncias'), o('Fácies de sofrimento','com fácies de sofrimento') ]},
+ ]},
+ { id:'atit', title:'Atitude', lead:'Mostra-se', groups:[
+   { id:'att', label:'Atitude', type:'multi', wrap:'%s durante a entrevista', opts:[ o('Colaborativ@','colaborativ@',N), o('Cordial','cordial',N), o('Pouco colaborativ@','pouco colaborativ@'), o('Desconfiad@','desconfiad@'), o('Reticente','reticente'), o('Evasiv@','evasiv@'), o('Inibid@','inibid@'), o('Irritad@','irritad@'), o('Hostil','hostil'), o('Querelante','querelante'), o('Indiferente','indiferente'), o('Perplex@','perplex@'), o('Pueril','pueril'), o('Teatral','teatral'), o('{Sedutor|Sedutora}','{sedutor|sedutora}'), o('{Manipulador|Manipuladora}','{manipulador|manipuladora}'), o('Expansiv@','expansiv@') ]},
+   { id:'olhar', label:'Contato visual', type:'single', opts:[ o('Adequado','com contato visual adequado',N), o('Pobre','com contato visual pobre'), o('Evitativo','com contato visual evitativo'), o('Fixo','com olhar fixo') ]},
+   { id:'rapp', label:'Rapport', type:'single', opts:[ o('Bom','estabelecendo bom rapport',N), o('Difícil','com dificuldade no estabelecimento de rapport') ]},
+ ]},
+ { id:'cons', title:'Consciência e orientação', sep:', ', groups:[
+   { id:'nivel', label:'Nível de consciência', type:'single', opts:[ o('Consciência clara','consciência clara',N), o('Hiperalerta','hiperalerta'), o('Sonolent@','sonolent@'), o('Obnubilad@','obnubilad@'), o('Torporos@','torporos@') ]},
+   { id:'ori', label:'Orientação', type:'multi', opts:[ o('Orientad@ auto e alopsiquicamente','orientad@ auto e alopsiquicamente',N), o('Parcialmente desorientad@ no tempo','parcialmente desorientad@ no tempo'), o('Desorientad@ no tempo','desorientad@ no tempo'), o('Desorientad@ no espaço','desorientad@ no espaço'), o('Desorientad@ quanto a si','desorientad@ quanto à própria identidade') ]},
+ ]},
+ { id:'aten', title:'Atenção', lead:'Atenção', groups:[
+   { id:'vig', label:'Vigilância', type:'single', opts:[ o('Normovigil','normovigil',N), o('Hipervigil','hipervigil'), o('Hipovigil','hipovigil') ]},
+   { id:'ten', label:'Tenacidade', type:'single', opts:[ o('Normotenaz','normotenaz',N), o('Hipotenaz','hipotenaz'), o('Hipertenaz','hipertenaz') ]},
+   { id:'ex', label:'Achados', type:'multi', free:true, wrap:'com %s', opts:[ o('Distraibilidade','distraibilidade aumentada'), o('Falha em tarefas seriadas','dificuldade em tarefas de atenção sustentada') ]},
+ ]},
+ { id:'mem', title:'Memória', custom:'memoria', groups:[
+   { id:'imed', label:'Imediata', type:'single', opts:[ o('Preservada','preservada',N), o('Parcialmente prejudicada','parcialmente prejudicada'), o('Prejudicada','prejudicada') ]},
+   { id:'rec', label:'Recente', type:'single', opts:[ o('Preservada','preservada',N), o('Parcialmente prejudicada','parcialmente prejudicada'), o('Prejudicada','prejudicada') ]},
+   { id:'rem', label:'Remota', type:'single', opts:[ o('Preservada','preservada',N), o('Parcialmente prejudicada','parcialmente prejudicada'), o('Prejudicada','prejudicada') ]},
+   { id:'ex', label:'Achados', type:'multi', free:true, opts:[ o('Queixa subjetiva sem correlato','queixas subjetivas de memória sem correlato objetivo ao exame'), o('Confabulações','confabulações'), o('Lacunas amnésticas','lacunas amnésticas') ]},
+ ]},
+ { id:'intel', title:'Inteligência', lead:'Inteligência clinicamente estimada', groups:[
+   { id:'est', label:'Estimativa clínica', type:'single', opts:[ o('Na média','na média',N), o('Acima da média','acima da média'), o('Abaixo da média','abaixo da média') ]},
+ ]},
+ { id:'senso', title:'Sensopercepção', lead:'Sensopercepção', groups:[
+   { id:'sp', label:'Alterações', type:'multi', wrapA:'com %s', opts:[ o('Sem alterações','sem alterações',N), o('Alucinações auditivas','alucinações auditivas'), o('Auditivas de comando','alucinações auditivas de comando'), o('Vozes comentadoras','vozes que comentam suas ações'), o('Visuais','alucinações visuais'), o('Táteis','alucinações táteis'), o('Olfativas','alucinações olfativas'), o('Gustativas','alucinações gustativas'), o('Cenestésicas','alucinações cenestésicas'), o('Pseudoalucinações','pseudoalucinações'), o('Ilusões','ilusões'), o('Atitude alucinatória','atitude alucinatória durante a entrevista') ]},
+ ]},
+ { id:'pens', title:'Pensamento', lead:'Pensamento', sep:', ', groups:[
+   { id:'curso', label:'Curso', type:'single', opts:[ o('Normal','de curso normal',N), o('Acelerado','de curso acelerado'), o('Lentificado','de curso lentificado'), o('Bloqueios','com bloqueios') ]},
+   { id:'forma', label:'Forma', type:'multi', opts:[ o('Lógico e coerente','lógico e coerente',N), o('Prolixo','prolixo'), o('Circunstancial','circunstancial'), o('Tangencial','tangencial'), o('Fuga de ideias','com fuga de ideias'), o('Afrouxamento','com afrouxamento dos nexos associativos'), o('Desagregado','desagregado'), o('Perseverante','perseverante'), o('Concreto','concreto'), o('Empobrecido','empobrecido') ]},
+   { id:'cont', label:'Conteúdo', type:'multi', wrapA:'com %s', opts:[ o('Sem alterações','sem alterações de conteúdo',N), o('Menos-valia','ideias de menos-valia'), o('Culpa','ideias de culpa'), o('Ruína','ideias de ruína'), o('Desesperança','desesperança'), o('Preocupações ansiosas','preocupações excessivas e ruminações ansiosas'), o('Obsessões','ideias obsessivas'), o('Hipocondríacas','preocupações hipocondríacas'), o('Conflitos laborais','conteúdo centrado em conflitos laborais'), o('Ideias de referência','ideias de referência'), o('Ideias sobrevaloradas','ideias sobrevaloradas'), o('Delírio persecutório','delírio persecutório'), o('Delírio de referência','delírio de referência'), o('Delírio de grandeza','delírio de grandeza'), o('Delírio de ciúme','delírio de ciúme'), o('Delírio místico','delírio místico-religioso'), o('Delírio somático','delírio somático'), o('Influência/controle','vivências de influência'), o('Irradiação/inserção','vivências de irradiação ou inserção do pensamento') ]},
+ ]},
+ { id:'ling', title:'Linguagem', lead:'Fala', groups:[
+   { id:'fala', label:'Fala', type:'multi', opts:[ o('Sem alterações','espontânea, fluente, em volume e velocidade adequados',N), o('Logorreica','logorreica'), o('Pressão de fala','com pressão de fala'), o('Lentificada','lentificada'), o('Volume baixo','em volume baixo'), o('Monossilábica','monossilábica'), o('Latência aumentada','com latência de resposta aumentada'), o('Pobreza de conteúdo','com pobreza de conteúdo'), o('Disártrica','disártrica'), o('Disfluência','com disfluência'), o('Neologismos','com neologismos'), o('Ecolalia','com ecolalia'), o('Mutismo','ausente (mutismo)') ]},
+ ]},
+ { id:'humor', title:'Humor', lead:'Humor', sep:', ', groups:[
+   { id:'h', label:'Humor', type:'multi', opts:[ o('Eutímico','eutímico',N), o('Deprimido','deprimido'), o('Ansioso','ansioso'), o('Irritável','irritável'), o('Disfórico','disfórico'), o('Eufórico','eufórico'), o('Expansivo','expansivo'), o('Apático','apático') ]},
+   { id:'ex', label:'Achados', type:'multi', free:true, wrap:'com %s', opts:[ o('Anedonia','anedonia'), o('Angústia','angústia'), o('Tensão','tensão') ]},
+ ]},
+ { id:'afeto', title:'Afeto', lead:'Afeto', sep:', ', groups:[
+   { id:'mod', label:'Modulação', type:'single', opts:[ o('Modulado','modulado',N), o('Hipomodulado','hipomodulado'), o('Restrito','restrito'), o('Embotado','embotado'), o('Aplanado','aplanado'), o('Lábil','lábil'), o('Hipermodulado','hipermodulado') ]},
+   { id:'cong', label:'Congruência', type:'single', opts:[ o('Congruente','congruente com o humor',N), o('Incongruente','incongruente com o conteúdo do discurso') ]},
+   { id:'res', label:'Ressonância', type:'single', opts:[ o('Boa','com boa ressonância afetiva',N), o('Diminuída','com ressonância afetiva diminuída') ]},
+   { id:'ex', label:'Achados', type:'multi', free:true, wrap:'com %s', opts:[ o('Choro na entrevista','choro durante a entrevista'), o('Risos imotivados','risos imotivados') ]},
+ ]},
+ { id:'psmot', title:'Psicomotricidade', lead:'Psicomotricidade', groups:[
+   { id:'pm', label:'Psicomotricidade', type:'multi', opts:[ o('Sem alterações','sem alterações',N), o('Lentificada','lentificada'), o('Agitação','com agitação psicomotora'), o('Inquietação','com inquietação motora'), o('Hipomimia','com hipomimia'), o('Tremores','com tremor de extremidades'), o('Acatisia','com sinais de acatisia'), o('Tiques','com tiques'), o('Maneirismos','com maneirismos'), o('Estereotipias','com estereotipias'), o('Catatonia','com sinais catatônicos') ]},
+ ]},
+ { id:'vol', title:'Volição, pragmatismo e impulsos', groups:[
+   { id:'v', label:'Volição', type:'single', opts:[ o('Preservada','volição preservada',N), o('Hipobulia','hipobulia'), o('Abulia','abulia'), o('Hiperbulia','hiperbulia') ]},
+   { id:'p', label:'Pragmatismo', type:'single', opts:[ o('Preservado','pragmatismo preservado',N), o('Parcialmente comprometido','pragmatismo parcialmente comprometido'), o('Comprometido','pragmatismo comprometido') ]},
+   { id:'i', label:'Impulsos', type:'single', opts:[ o('Controle preservado','controle de impulsos preservado',N), o('Impulsividade aumentada','impulsividade aumentada') ]},
+ ]},
+ { id:'risco', title:'Risco', custom:'risco', groups:[
+   { id:'suic', label:'Ideação suicida', type:'single', opts:[ o('Nega','',N), o('Passiva (desejo de morte)','ideação suicida passiva, sem planejamento'), o('Ativa sem plano','ideação suicida ativa, sem plano estruturado'), o('Com plano','ideação suicida ativa com plano estruturado'), o('Com plano e intenção','ideação suicida com plano e intenção') ]},
+   { id:'het', label:'Heteroagressividade', type:'single', opts:[ o('Nega','',N), o('Ideação presente','ideação heteroagressiva'), o('Com alvo definido','ideação heteroagressiva com alvo definido') ]},
+   { id:'ex', label:'Histórico / proteção', type:'multi', free:true, opts:[ o('Nega tentativas prévias','nega tentativas de suicídio prévias',N), o('Tentativa prévia','relata tentativa de suicídio prévia'), o('Autolesão não suicida','relata comportamento autolesivo não suicida'), o('Fatores de proteção','refere fatores de proteção',N) ]},
+ ]},
+ { id:'juizo', title:'Juízo e crítica', groups:[
+   { id:'jr', label:'Juízo de realidade', type:'single', opts:[ o('Preservado','juízo de realidade preservado',N), o('Comprometido','juízo de realidade comprometido') ]},
+   { id:'cr', label:'Crítica de morbidade', type:'single', opts:[ o('Preservada','crítica de morbidade preservada',N), o('Parcial','crítica de morbidade parcial'), o('Ausente','crítica de morbidade ausente') ]},
+   { id:'tr', label:'Tratamento', type:'single', opts:[ o('Deseja','desejo de tratamento presente',N), o('Ambivalente','ambivalência quanto ao tratamento'), o('Recusa','recusa ao tratamento') ]},
+ ]},
+ { id:'obs', title:'Outras observações', short:'Observações', groups:[] },
+];
+
+/* Exame físico — mesma mecânica de chips; sinais vitais/antropometria em campos numéricos. */
+const FISICO = { id:'fis', title:'Exame físico', groups:[
+  { id:'eg', label:'Estado geral', type:'single', opts:[ o('BEG','bom estado geral',N), o('REG','regular estado geral'), o('MEG','mau estado geral') ]},
+  { id:'ach', label:'Ectoscopia', type:'multi', opts:[ o('Corad@','corad@',N), o('Hidratad@','hidratad@',N), o('Anictéric@','anictéric@',N), o('Acianótic@','acianótic@',N), o('Afebril','afebril',N), o('Eupneic@','eupneic@',N),
+      o('Hipocorad@','hipocorad@'), o('Desidratad@','desidratad@'), o('Ictéric@','ictéric@'), o('Febril','febril'), o('Dispneic@','dispneic@'), o('Sudoreic@','sudoreic@'), o('Tremor fino','com tremor fino de extremidades') ]},
+]};
+const EXAMES_GRUPOS = [
+  ['Gerais', ['hemograma','ferritina','PCR','VHS','EAS']],
+  ['Metabolismo', ['glicemia de jejum','HbA1c','insulina','colesterol total','LDL','HDL','triglicérides','ácido úrico']],
+  ['Renal e íons', ['creatinina','ureia','sódio','potássio','cálcio','magnésio']],
+  ['Hepático', ['TGO','TGP','GGT','fosfatase alcalina','bilirrubinas','albumina']],
+  ['Vitaminas', ['vitamina B12','vitamina D','ácido fólico']],
+  ['Endócrino', ['TSH','T4 livre','prolactina','cortisol','beta-HCG','testosterona']],
+  ['Nível sérico', ['litemia','valproato sérico','carbamazepina sérica','clozapina sérica']],
+  ['Cardio e neuro', ['ECG','EEG','ressonância de crânio','tomografia de crânio','polissonografia']],
+  ['Toxicológico e sorologias', ['exame toxicológico','HIV','sífilis','hepatite B','hepatite C']],
+];
+const EXAMES_COMUNS = EXAMES_GRUPOS.reduce((a, g) => a.concat(g[1]), []);
+const VITAIS = [
+  { id:'pa', label:'PA', un:'mmHg', ph:'120/80', txt:v=>'PA '+v+' mmHg' },
+  { id:'fc', label:'FC', un:'bpm', ph:'72', txt:v=>'FC '+v+' bpm' },
+  { id:'peso', label:'Peso', un:'kg', ph:'70', txt:v=>'peso '+v+' kg' },
+  { id:'altura', label:'Altura', un:'m', ph:'1,70', txt:v=>'altura '+v+' m' },
+  { id:'ca', label:'Circ. abdominal', un:'cm', ph:'90', txt:v=>'circunferência abdominal '+v+' cm' },
+];
+
+/* ---------- utilidades de texto ---------- */
+const listJoin = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function sentence(s){ s = (s || '').trim(); if (!s) return ''; s = cap(s); if (!/[.!?…:]$/.test(s)) s += '.'; return s; }
+const num = s => { const x = parseFloat(String(s || '').replace(',', '.')); return isFinite(x) ? x : null; };
+
+function novoEstado(){
+  const st = { fem:false, modal:'presencial', sel:{}, q:{}, free:{}, off:{}, fis:{ sel:{}, v:{}, free:'', off:false }, compl:[], complData:'' };
+  SECTIONS.forEach(s => { st.sel[s.id] = {}; s.groups.forEach(g => st.sel[s.id][g.id] = []); st.free[s.id] = ''; st.off[s.id] = false; });
+  FISICO.groups.forEach(g => st.fis.sel[g.id] = []);
+  return st;
+}
+/* Completa um estado antigo/parcial (vindo do JSON) com as chaves que faltarem. */
+function normalizar(st){
+  const base = novoEstado(); st = st || {};
+  const out = Object.assign(base, st);
+  out.sel = Object.assign({}, base.sel); out.free = Object.assign({}, base.free, st.free || {}); out.off = Object.assign({}, base.off, st.off || {});
+  SECTIONS.forEach(s => { out.sel[s.id] = {}; s.groups.forEach(g => { const a = st.sel && st.sel[s.id] && st.sel[s.id][g.id]; out.sel[s.id][g.id] = Array.isArray(a) ? a.slice() : []; }); });
+  const f = st.fis || {}; out.fis = { sel:{}, v:Object.assign({}, f.v || {}), free:f.free || '', off:!!f.off };
+  FISICO.groups.forEach(g => { const a = f.sel && f.sel[g.id]; out.fis.sel[g.id] = Array.isArray(a) ? a.slice() : []; });
+  out.q = Object.assign({}, st.q || {});
+  out.compl = Array.isArray(st.compl) ? st.compl.map(r => Object.assign({ data:'', exame:'', resultado:'', prev:false, imp:true, alt:false }, r)) : [];
+  return out;
+}
+
+function G(st, s){ return s.replace(/\{([^|}]*)\|([^}]*)\}/g, (m, a, b) => st.fem ? b : a).replace(/@/g, st.fem ? 'a' : 'o'); }
+const chosenIn = (selArr, g, qOf) => selArr.slice().sort((a, b) => a - b).filter(i => g.opts[i]).map(i => { const q = qOf ? qOf(i) : null; return q ? Object.assign({}, g.opts[i], { q }) : g.opts[i]; });
+const chosen = (st, sec, g) => chosenIn(st.sel[sec.id][g.id], g, i => (st.q || {})[sec.id + '.' + g.id + '.' + i]);
+/* "deprimido" → "levemente/significativamente deprimido"; "com agitação" → "com leve/importante agitação";
+   "de curso acelerado" → "de curso levemente acelerado"; demais → ", em grau leve/importante". */
+function qual(f, q){
+  if (!q || !f) return f;
+  const adv = q === 'l' ? 'levemente' : 'significativamente', adj = q === 'l' ? 'leve' : 'importante';
+  if (/^com /.test(f)) return 'com ' + adj + ' ' + f.slice(4);
+  if (!/\s/.test(f)) return adv + ' ' + f;
+  const w = f.split(' ');
+  if (/^(de|em)$/.test(w[0]) && w.length <= 3) { w.splice(w.length - 1, 0, adv); return w.join(' '); }
+  return f + ', em grau ' + adj;
+}
+
+function groupText(sel, g){
+  if (!sel.length) return '';
+  const joined = listJoin(sel.map(x => qual(x.f, x.q)).filter(Boolean)); if (!joined) return '';
+  const abn = sel.some(x => !x.n);
+  const w = (abn && g.wrapA) ? g.wrapA : g.wrap;
+  return w ? w.replace('%s', joined) : joined;
+}
+
+const CUSTOM = {
+  memoria(sec, get){
+    const names = { imed:'imediata', rec:'recente', rem:'remota' }, by = new Map();
+    ['imed','rec','rem'].forEach(k => { const s = get(k); if (!s.length) return; const f = s[0].f; if (!by.has(f)) by.set(f, []); by.get(f).push(names[k]); });
+    const plural = f => f.split(' ').map((w, i, a) => i === a.length - 1 ? w + 's' : w).join(' ');
+    const tres = ['imed','rec','rem'].map(k => get(k)[0]);
+    let t = (tres.every(x => x && x.n)) ? 'memória globalmente preservada' : [...by].map(([f, ns]) => ns.length > 1 ? 'memórias ' + listJoin(ns) + ' ' + plural(f) : 'memória ' + ns[0] + ' ' + f).join(', ');
+    const ex = get('ex').map(x => x.f);
+    if (ex.length) t = t ? t + ', com ' + listJoin(ex) : 'presença de ' + listJoin(ex);
+    return sentence(t);
+  },
+  risco(sec, get){
+    const s = get('suic'), h = get('het'), neg = [], pos = [], out = [];
+    if (s.length) (s[0].n ? neg.push('suicida') : pos.push(s[0].f));
+    if (h.length) (h[0].n ? neg.push('heteroagressiva') : pos.push(h[0].f));
+    if (neg.length) out.push('nega ideação ' + listJoin(neg));
+    if (pos.length) out.push('refere ' + listJoin(pos));
+    get('ex').forEach(x => out.push(x.f));
+    return out.map(sentence).join(' ');
+  }
+};
+
+function freeText(t){ return String(t || '').trim().split(/\n+/).map(sentence).filter(Boolean).join(' '); }
+
+function sectionText(st, sec){
+  if (st.off[sec.id]) return '';
+  let main = '';
+  if (sec.custom) {
+    main = CUSTOM[sec.custom](sec, gid => chosen(st, sec, sec.groups.find(g => g.id === gid)));
+  } else if (sec.groups.length) {
+    const parts = sec.groups.map(g => groupText(chosen(st, sec, g), g)).filter(Boolean);
+    if (parts.length) main = sentence((sec.lead ? sec.lead + ' ' : '') + (sec.sep ? parts.join(sec.sep) : listJoin(parts)));
+  }
+  main = G(st, main);
+  return [main, freeText(st.free[sec.id])].filter(Boolean).join(' ');
+}
+
+function textoModalidade(st){ return st.modal === 'tele' ? 'Avaliação realizada por teleconsulta.' : ''; }
+
+/* fmt: 'corrido' | 'topicos' */
+function textoPsiquico(st, fmt){
+  const items = SECTIONS.map(s => [s, sectionText(st, s)]).filter(([, t]) => t);
+  if (fmt === 'topicos') return items.map(([s, t]) => (s.short || s.title) + ': ' + t).join('\n');
+  return items.map(([, t]) => t).join(' ');
+}
+
+function imc(st){
+  const p = num(st.fis.v.peso); let a = num(st.fis.v.altura);
+  if (!p || !a) return null; if (a > 3) a = a / 100;  // aceita cm
+  return p / (a * a);
+}
+function textoFisico(st){
+  if (st.fis.off) return '';
+  const tele = st.modal === 'tele';
+  const parts = [];
+  if (!tele) {
+    const ch = FISICO.groups.map(g => groupText(chosenIn(st.fis.sel[g.id], g), g)).filter(Boolean);
+    if (ch.length) parts.push(sentence(G(st, ch.join(', '))));
+  }
+  const vs = VITAIS.filter(x => String(st.fis.v[x.id] || '').trim()).map(x => x.txt(String(st.fis.v[x.id]).trim()));
+  const i = imc(st);
+  if (vs.length) {
+    let t = vs.length > 1 ? vs.slice(0, -1).join(', ') + ' e ' + vs[vs.length - 1] : vs[0];
+    if (i) t += ', IMC ' + i.toFixed(1).replace('.', ',') + ' kg/m²';
+    parts.push(sentence((tele ? 'Dados referidos: ' : '') + t));
+  }
+  const f = freeText(st.fis.free); if (f) parts.push(f);
+  if (tele && !parts.length) return '';
+  return parts.join(' ');
+}
+/* soNovos: só linhas da consulta atual (sem 'prev'); respeita o "incluir" (imp) de cada linha. */
+/* opts.negrito: exame alterado em **negrito** (Hub); sem ele, ", alterado" (texto simples). */
+function textoCompl(st, soNovos, opts){
+  opts = opts || {};
+  const rows = st.compl.filter(r => (r.exame || r.resultado) && r.imp !== false && !(soNovos && r.prev));
+  if (!rows.length) return '';
+  // agrupa por data: "Em 10/11/2026: TSH 2,1 mUI/L, hemograma sem alterações e glicemia de jejum 92 mg/dL."
+  const ordem = [], by = {};
+  rows.forEach(r => { const d = String(r.data || '').trim(); if (!(d in by)) { by[d] = []; ordem.push(d); } const it = (r.exame || 'exame').trim() + (r.resultado ? ' ' + r.resultado.trim() : ''); by[d].push(r.alt ? (opts.negrito ? '**' + it + '**' : it + ', alterado') : it); });
+  const lj = a => a.some(x => /,/.test(x)) && a.length > 1 ? a.slice(0, -1).join('; ') + ' e ' + a[a.length - 1] : listJoin(a);
+  return ordem.map(d => sentence((d ? 'em ' + d + ': ' : '') + lj(by[d]))).join(' ');
+}
+
+/* ---------- ações sobre o estado ---------- */
+function limparQ(st, secId){ Object.keys(st.q || {}).forEach(k => { if (k.indexOf(secId + '.') === 0) delete st.q[k]; }); }
+function setNormalSec(st, sec){
+  limparQ(st, sec.id);
+  sec.groups.forEach(g => {
+    const set = [];
+    if (g.type === 'single') { const i = g.opts.findIndex(x => x.n); if (i >= 0) set.push(i); }
+    else if (!g.free) g.opts.forEach((x, i) => { if (x.n) set.push(i); });
+    else if (sec.id === 'risco') g.opts.forEach((x, i) => { if (x.n && i === 0) set.push(i); });
+    st.sel[sec.id][g.id] = set;
+  });
+}
+function setNormalFis(st){
+  FISICO.groups.forEach(g => {
+    const set = [];
+    if (g.type === 'single') { const i = g.opts.findIndex(x => x.n); if (i >= 0) set.push(i); }
+    else g.opts.forEach((x, i) => { if (x.n) set.push(i); });
+    st.fis.sel[g.id] = set;
+  });
+}
+/* Só o exame PSÍQUICO: o físico tem botão próprio — não registrar exame físico não realizado. */
+function tudoNormal(st){ SECTIONS.forEach(s => { setNormalSec(st, s); st.off[s.id] = false; }); }
+function limparTudo(st){ const n = novoEstado(); n.fem = st.fem; n.modal = st.modal; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, n); }
+
+function clickIn(arr, g, i){
+  const k = arr.indexOf(i), opt = g.opts[i];
+  if (k >= 0) { arr.splice(k, 1); return; }
+  if (g.type === 'single') { arr.length = 0; arr.push(i); return; }
+  if (!g.free) for (let j = arr.length - 1; j >= 0; j--) if (g.opts[arr[j]].n !== opt.n) arr.splice(j, 1);
+  arr.push(i);
+}
+
+/* ---------- interface (CSS isolado com prefixo xp-) ---------- */
+const CSS = `
+.xp{--xp-ink:#1c2320;--xp-mute:#6b736f;--xp-line:#e0ded5;--xp-ok:#1f5f5b;--xp-okbg:#e2efec;--xp-alt:#a8461f;--xp-altbg:#f9e7dd;display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--xp-ink)}
+.xp-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.xp-seg{display:inline-flex;border:1px solid var(--xp-line);border-radius:7px;overflow:hidden;background:#fff}
+.xp-seg button{border:0;background:none;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer;color:var(--xp-mute)}
+.xp-seg button.on{background:var(--xp-ink);color:#fff}
+.xp-lbl{font-size:11px;color:var(--xp-mute);margin-right:3px}
+.xp-sec{background:#fff;border:1px solid var(--xp-line);border-radius:10px;padding:8px 12px 10px}
+.xp-sec.off .xp-body{opacity:.35;pointer-events:none}
+.xp-head{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.xp-head h4{font-size:13px;margin:0;font-weight:600;flex:1}
+.xp-num{color:var(--xp-mute);font-weight:500;margin-right:5px}
+.xp-mini{font:inherit;font-size:11px;border:1px solid var(--xp-line);background:#fff;border-radius:5px;padding:2px 7px;cursor:pointer;color:var(--xp-mute)}
+.xp-mini:hover{color:var(--xp-ink);border-color:var(--xp-ink)}
+.xp-grp{display:flex;gap:8px;padding:3px 0;align-items:flex-start}
+.xp-gl{width:112px;flex:none;color:var(--xp-mute);font-size:11.5px;padding-top:4px;line-height:1.25}
+.xp-gl small{display:block;font-size:10px;opacity:.75}
+.xp-chips{display:flex;flex-wrap:wrap;gap:4px}
+.xp-chip{border:1px solid var(--xp-line);background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--xp-ink)}
+.xp-chip:hover{border-color:#9aa19d}
+.xp-chip.on.n{background:var(--xp-okbg);border-color:var(--xp-ok);color:var(--xp-ok);font-weight:500}
+.xp-chip.on.a{background:var(--xp-altbg);border-color:var(--xp-alt);color:var(--xp-alt);font-weight:500}
+.xp-free{width:100%;margin-top:6px;border:1px solid var(--xp-line);border-radius:7px;padding:5px 8px;font:inherit;font-size:12.5px;resize:vertical;min-height:30px;background:#fbfbf9}
+.xp-free:focus{outline:none;border-color:var(--xp-ok);background:#fff}
+.xp-vit{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:4px}
+.xp-vit label{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--xp-mute)}
+.xp-vit input{width:72px;border:1px solid var(--xp-line);border-radius:6px;padding:3px 6px;font:inherit;font-size:12.5px}
+.xp-imc{font-size:12px;color:var(--xp-ok);font-weight:500;align-self:center}
+.xp-crow{display:grid;grid-template-columns:22px 92px 1fr 1.4fr auto auto 22px;gap:5px;align-items:center;margin-top:4px}
+.xp-crow input[type=text]{border:1px solid var(--xp-line);border-radius:6px;padding:3px 6px;font:inherit;font-size:12.5px;width:100%}
+.xp-crow.prev input[type=text]{background:#f6f5f0;color:var(--xp-mute)}
+.xp-tag{font-size:10px;color:var(--xp-mute)}
+.xp-collapsed .xp-body{display:none}
+.xp-abas{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.xp-aba{border:1px solid var(--xp-line);background:#f6f5f0;border-radius:6px;padding:3px 9px;font:inherit;font-size:11.5px;cursor:pointer;color:var(--xp-mute)}
+.xp-aba.on{background:var(--xp-ink);color:#fff;border-color:var(--xp-ink)}
+.xp-altbtn.on{background:var(--xp-altbg);border-color:var(--xp-alt);color:var(--xp-alt);font-weight:600}
+.xp-chip.xp-q{border-style:double;border-width:3px}
+.xp-crow.xp-ia{background:#f3effb;border-radius:6px;box-shadow:inset 3px 0 0 #7a5cc4}
+.xp-sum{display:none;font-size:12px;color:var(--xp-mute);line-height:1.45;margin-top:2px}
+.xp-collapsed .xp-sum{display:block}
+.xp-cpt .xp-head h4{cursor:pointer}
+.xp-cpt .xp-head h4::before{content:'▾ ';color:var(--xp-mute)}
+.xp-cpt .xp-collapsed .xp-head h4::before{content:'▸ '}
+.xp-sum.alt{color:var(--xp-alt)}
+@media(max-width:760px){.xp-grp{flex-direction:column;gap:3px}.xp-gl{width:auto;padding-top:0}.xp-crow{grid-template-columns:22px 1fr 22px}.xp-crow input.xp-cd,.xp-crow input.xp-cr{grid-column:2}}
+`;
+function injectCss(){ if (document.getElementById('xp-css')) return; const s = document.createElement('style'); s.id = 'xp-css'; s.textContent = CSS; document.head.appendChild(s); }
+
+const _ui = { root:null, st:null, cb:null, opts:{}, paint:[] };
+function el(tag, cls, html){ const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function escH(s){ return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function segUI(label, vals, get, set){
+  const w = el('span'); w.appendChild(el('span', 'xp-lbl', label));
+  const sg = el('span', 'xp-seg');
+  vals.forEach(([v, t]) => { const b = el('button', null, t); b.type = 'button';
+    b.onclick = () => { set(v); [...sg.children].forEach(x => x.classList.toggle('on', x === b)); changed(true); };
+    sg.appendChild(b); _ui.paint.push(() => b.classList.toggle('on', get() === v)); });
+  w.appendChild(sg); return w;
+}
+function changed(repaint){ if (repaint) repintar(); if (_ui.cb) _ui.cb(); }
+
+function chipGroup(body, g, getArr, qKey){
+  const row = el('div', 'xp-grp');
+  row.appendChild(el('div', 'xp-gl', g.label + (g.type === 'multi' ? '<small>várias opções</small>' : '')));
+  const chips = el('div', 'xp-chips');
+  const bs = g.opts.map((opt, i) => { const b = el('button', 'xp-chip ' + (opt.n ? 'n' : 'a')); b.type = 'button';
+    if (qKey && !opt.n) b.title = 'Clique de novo para qualificar: leve → significativo → desmarcar';
+    b.onclick = () => {
+      const arr = getArr(), qs = _ui.st.q = _ui.st.q || {}, k = qKey ? qKey(i) : null;
+      if (k && !opt.n && arr.indexOf(i) >= 0) {           // já marcado: cicla o qualificador
+        if (!qs[k]) { qs[k] = 'l'; changed(true); return; }
+        if (qs[k] === 'l') { qs[k] = 's'; changed(true); return; }
+        delete qs[k];
+      }
+      clickIn(arr, g, i);
+      if (qKey) g.opts.forEach((_, j) => { if (arr.indexOf(j) < 0) delete qs[qKey(j)]; });
+      changed(true); };
+    chips.appendChild(b); return b; });
+  const QL = { l:' · leve', s:' · signif.' };
+  function paintG(){ const arr = getArr(), qs = _ui.st.q || {}; bs.forEach((b, i) => { b.classList.toggle('on', arr.indexOf(i) >= 0); const q = qKey ? qs[qKey(i)] : null; b.textContent = G(_ui.st, g.opts[i].l) + (q ? QL[q] : ''); b.classList.toggle('xp-q', !!q); }); }
+  _ui.paint.push(paintG);
+  row.appendChild(chips); body.appendChild(row);
+}
+
+/* resumo(): texto mostrado quando a seção está recolhida (modo compacto). */
+function secCard(numero, titulo, resumo){
+  const card = el('section', 'xp-sec'); const head = el('div', 'xp-head');
+  head.innerHTML = '<h4><span class="xp-num">' + numero + '</span>' + titulo + '</h4>';
+  card.appendChild(head);
+  if (_ui.opts.compacto) {
+    card.classList.add('xp-collapsed');
+    head.querySelector('h4').onclick = () => card.classList.toggle('xp-collapsed');
+    const sum = el('div', 'xp-sum'); card.appendChild(sum);
+    if (resumo) _ui.paint.push(() => { const t = resumo(); sum.textContent = t.txt || '— sem marcação —'; sum.classList.toggle('alt', !!t.alt); });
+  }
+  const body = el('div', 'xp-body'); card.appendChild(body);
+  return { card, head, body };
+}
+function _algumAlterado(selMap, groups){ return groups.some(g => (selMap[g.id] || []).some(i => g.opts[i] && !g.opts[i].n)); }
+
+/* opts: { psiquico:true, fisico:true, compl:true, cabecalho:true (sexo/modalidade), compacto:false } */
+function montar(root, st, onChange, opts){
+  injectCss();
+  opts = Object.assign({ psiquico:true, fisico:true, compl:true, cabecalho:true }, opts || {});
+  _ui.root = root; _ui.st = st; _ui.cb = onChange; _ui.opts = opts; _ui.paint = [];
+  root.innerHTML = ''; root.classList.add('xp'); root.classList.toggle('xp-cpt', !!opts.compacto);
+  if (opts.cabecalho) {
+    const bar = el('div', 'xp-bar');
+    bar.appendChild(segUI('Paciente', [['m','Masculino'],['f','Feminino']], () => st.fem ? 'f' : 'm', v => { st.fem = v === 'f'; }));
+    bar.appendChild(segUI('Atendimento', [['presencial','Presencial'],['tele','Teleconsulta']], () => st.modal, v => { st.modal = v; }));
+    root.appendChild(bar);
+  }
+  let n = 0;
+  if (opts.psiquico) {
+    const bar2 = el('div', 'xp-bar');
+    const bN = el('button', 'xp-mini', 'Exame psíquico: tudo normal'); bN.type = 'button'; bN.onclick = () => { SECTIONS.forEach(s => { setNormalSec(st, s); st.off[s.id] = false; }); changed(true); };
+    const bC = el('button', 'xp-mini', 'Limpar exame psíquico'); bC.type = 'button'; bC.onclick = () => { SECTIONS.forEach(s => { s.groups.forEach(g => st.sel[s.id][g.id] = []); st.free[s.id] = ''; st.off[s.id] = false; }); st.q = {}; changed(true); };
+    bar2.append(bN, bC); root.appendChild(bar2);
+    SECTIONS.forEach(sec => {
+      const { card, head, body } = secCard(++n, sec.title, () => ({ txt: st.off[sec.id] ? '(omitida)' : sectionText(st, sec), alt: _algumAlterado(st.sel[sec.id], sec.groups) }));
+      if (sec.groups.length) {
+        const bNo = el('button', 'xp-mini', 'Normal'); bNo.type = 'button'; bNo.onclick = () => { setNormalSec(st, sec); st.off[sec.id] = false; changed(true); };
+        const bLi = el('button', 'xp-mini', 'Limpar'); bLi.type = 'button'; bLi.onclick = () => { sec.groups.forEach(g => st.sel[sec.id][g.id] = []); limparQ(st, sec.id); changed(true); };
+        const bOm = el('button', 'xp-mini'); bOm.type = 'button'; bOm.onclick = () => { st.off[sec.id] = !st.off[sec.id]; changed(true); };
+        _ui.paint.push(() => { bOm.textContent = st.off[sec.id] ? 'Incluir' : 'Omitir'; card.classList.toggle('off', !!st.off[sec.id]); });
+        head.append(bNo, bLi, bOm);
+      }
+      sec.groups.forEach(g => chipGroup(body, g, () => st.sel[sec.id][g.id], (sec.custom ? null : (i => sec.id + '.' + g.id + '.' + i))));
+      const ta = el('textarea', 'xp-free'); ta.rows = 1;
+      ta.placeholder = sec.groups.length ? 'Complemento livre (entra ao final desta seção)…' : 'Texto livre…';
+      ta.oninput = () => { st.free[sec.id] = ta.value; changed(false); };
+      _ui.paint.push(() => { if (ta.value !== (st.free[sec.id] || '')) ta.value = st.free[sec.id] || ''; });
+      body.appendChild(ta); root.appendChild(card);
+    });
+  }
+  if (opts.fisico) {
+    const { card, head, body } = secCard(++n, FISICO.title, () => ({ txt: textoFisico(st) }));
+    const bNo = el('button', 'xp-mini', 'Normal'); bNo.type = 'button'; bNo.onclick = () => { setNormalFis(st); st.fis.off = false; changed(true); };
+    const bLi = el('button', 'xp-mini', 'Limpar'); bLi.type = 'button'; bLi.onclick = () => { FISICO.groups.forEach(g => st.fis.sel[g.id] = []); st.fis.v = {}; st.fis.free = ''; changed(true); };
+    const bOm = el('button', 'xp-mini'); bOm.type = 'button'; bOm.onclick = () => { st.fis.off = !st.fis.off; changed(true); };
+    head.append(bNo, bLi, bOm);
+    const chipsWrap = el('div');
+    FISICO.groups.forEach(g => chipGroup(chipsWrap, g, () => st.fis.sel[g.id]));
+    body.appendChild(chipsWrap);
+    const teleNote = el('div', 'xp-tag', 'Teleconsulta: ectoscopia não entra no texto; medidas saem como “dados referidos”.');
+    body.appendChild(teleNote);
+    const vit = el('div', 'xp-vit');
+    const ins = VITAIS.map(x => { const l = el('label', null, escH(x.label)); const i = el('input'); i.type = 'text'; i.placeholder = x.ph; i.inputMode = 'decimal';
+      i.oninput = () => { st.fis.v[x.id] = i.value; paintImc(); changed(false); }; l.appendChild(i); l.appendChild(document.createTextNode(x.un)); vit.appendChild(l); return [x, i]; });
+    const imcEl = el('span', 'xp-imc'); vit.appendChild(imcEl); body.appendChild(vit);
+    function paintImc(){ const i = imc(st); imcEl.textContent = i ? 'IMC ' + i.toFixed(1).replace('.', ',') : ''; }
+    const ta = el('textarea', 'xp-free'); ta.rows = 1; ta.placeholder = 'Outros achados do exame físico/neurológico…';
+    ta.oninput = () => { st.fis.free = ta.value; changed(false); }; body.appendChild(ta);
+    _ui.paint.push(() => { ins.forEach(([x, i]) => { const v = st.fis.v[x.id] || ''; if (i.value !== v) i.value = v; }); paintImc();
+      if (ta.value !== (st.fis.free || '')) ta.value = st.fis.free || '';
+      const tele = st.modal === 'tele'; chipsWrap.style.opacity = tele ? '.4' : ''; teleNote.style.display = tele ? '' : 'none';
+      bOm.textContent = st.fis.off ? 'Incluir' : 'Omitir'; card.classList.toggle('off', !!st.fis.off); });
+    root.appendChild(card);
+  }
+  if (opts.compl) {
+    const { card, head, body } = secCard(++n, 'Exames complementares', () => ({ txt: textoCompl(st, false) }));
+    const hojeBR = () => { const d = new Date(), z = x => String(x).padStart(2, '0'); return z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear(); };
+    const novaLinha = (exame) => { st.compl.push({ data: st.complData || '', exame: exame || '', resultado:'', prev:false, imp:true }); _ui.focoCompl = st.compl.length - 1; changed(true); };
+    const bAdd = el('button', 'xp-mini', '+ linha'); bAdd.type = 'button'; bAdd.onclick = () => novaLinha('');
+    head.appendChild(bAdd);
+    // data do lote: vale para os próximos exames adicionados (sem redigitar a data)
+    const lote = el('div', 'xp-vit'); const ld = el('label', null, 'Data dos exames'); const li = el('input'); li.type = 'text'; li.placeholder = 'dd/mm/aaaa ou mm/aaaa';
+    li.style.width = '120px'; li.oninput = () => { st.complData = li.value; };
+    const bHoje = el('button', 'xp-mini', 'hoje'); bHoje.type = 'button'; bHoje.onclick = () => { st.complData = hojeBR(); li.value = st.complData; };
+    ld.appendChild(li); lote.append(ld, bHoje); body.appendChild(lote);
+    // exames agrupados por área: abas → chips do grupo
+    const abas = el('div', 'xp-abas'); const chips = el('div', 'xp-chips'); chips.style.margin = '4px 0 6px';
+    const pintaAba = () => { [...abas.children].forEach((b, k) => b.classList.toggle('on', k === (_ui.abaEx || 0)));
+      chips.innerHTML = ''; EXAMES_GRUPOS[_ui.abaEx || 0][1].forEach(x => { const b = el('button', 'xp-chip n', escH(x)); b.type = 'button'; b.onclick = () => novaLinha(x); chips.appendChild(b); }); };
+    EXAMES_GRUPOS.forEach((g, k) => { const b = el('button', 'xp-aba', escH(g[0])); b.type = 'button'; b.onclick = () => { _ui.abaEx = k; pintaAba(); }; abas.appendChild(b); });
+    body.append(abas, chips); pintaAba();
+    const list = el('div'); body.appendChild(list);
+    body.appendChild(el('div', 'xp-tag', 'Clique no exame → digite só o resultado (ou “normal”). ☑ = entra no texto. Linhas cinza vieram de registros anteriores.'));
+    _ui.paint.push(() => {
+      if (li.value !== (st.complData || '')) li.value = st.complData || '';
+      list.innerHTML = '';
+      st.compl.forEach((r, i) => {
+        const row = el('div', 'xp-crow' + (r.prev ? ' prev' : '') + (r.ia ? ' xp-ia' : ''));
+        const limpaIa = () => { if (r.ia) { delete r.ia; row.classList.remove('xp-ia'); } };
+        const ck = el('input'); ck.type = 'checkbox'; ck.checked = r.imp !== false; ck.title = 'Incluir no texto'; ck.onchange = () => { r.imp = ck.checked; limpaIa(); changed(false); };
+        const d = el('input', 'xp-cd'); d.type = 'text'; d.placeholder = 'data'; d.value = r.data || ''; d.oninput = () => { r.data = d.value; changed(false); };
+        const e = el('input'); e.type = 'text'; e.placeholder = 'exame'; e.value = r.exame || ''; e.oninput = () => { r.exame = e.value; changed(false); };
+        const rs = el('input', 'xp-cr'); rs.type = 'text'; rs.placeholder = 'resultado ⏎'; rs.value = r.resultado || ''; rs.oninput = () => { r.resultado = rs.value; limpaIa(); changed(false); };
+        rs.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); rs.blur(); changed(true); } };
+        const ok = el('button', 'xp-mini', 'normal'); ok.type = 'button'; ok.title = 'Resultado: sem alterações'; ok.onclick = () => { r.resultado = 'sem alterações'; changed(true); };
+        const x = el('button', 'xp-mini', '×'); x.type = 'button'; x.title = 'Remover'; x.onclick = () => { st.compl.splice(i, 1); changed(true); };
+        const al = el('button', 'xp-mini xp-altbtn' + (r.alt ? ' on' : ''), 'alterado'); al.type = 'button'; al.title = 'Destaca o exame no texto (negrito no Hub)';
+        al.onclick = () => { r.alt = !r.alt; limpaIa(); changed(true); };
+        row.append(ck, d, e, rs, ok, al, x); list.appendChild(row);
+        if (_ui.focoCompl === i) row._foco = rs;
+      });
+      const alvo = [...list.children].map(r => r._foco).find(Boolean); if (alvo) alvo.focus();
+      _ui.focoCompl = null;
+      if (!st.compl.length) list.appendChild(el('div', 'xp-tag', 'Nenhum exame registrado.'));
+    });
+    root.appendChild(card);
+  }
+  repintar();
+}
+function repintar(){ _ui.paint.forEach(f => f()); }
+
+return { SECTIONS, FISICO, VITAIS, EXAMES_COMUNS, EXAMES_GRUPOS, qual, novoEstado, normalizar, montar, repintar, tudoNormal, limparTudo,
+         textoPsiquico, textoFisico, textoCompl, textoModalidade, sectionText, imc,
+         util:{ listJoin, cap, sentence, freeText } };
+})();
+/* ==== EXPSI-CORE END ==== */
+
+
+/* ---------- página avulsa ---------- */
+const st = EXPSI.novoEstado();
+const prefs = { format:'corrido', titulo:'pericial' };  // titulo: 'nao' | 'sep' | 'pericial'
+try { const p = JSON.parse(localStorage.getItem('siassPericiaPrefs') || '{}'); if (p.format) prefs.format = p.format; if (typeof p.titulo === 'boolean') prefs.titulo = p.titulo ? 'sep' : 'nao'; else if (['nao','sep','pericial'].indexOf(p.titulo) >= 0) prefs.titulo = p.titulo; } catch (e) {}
+function savePrefs(){ try { localStorage.setItem('siassPericiaPrefs', JSON.stringify(prefs)); } catch (e) {} }
+
+function render(){
+  const psi = [EXPSI.textoModalidade(st), EXPSI.textoPsiquico(st, prefs.format)].filter(Boolean).join(prefs.format === 'topicos' ? '\n' : ' ');
+  const fis = EXPSI.textoFisico(st), comp = EXPSI.textoCompl(st, false);
+  const top = prefs.format === 'topicos', blocos = [];
+  if (prefs.titulo === 'pericial') {
+    // "Exame pericial:" engloba estado mental + exame físico; complementares com título próprio
+    const corpo = [psi, fis ? (top ? 'Exame físico: ' : '') + fis : ''].filter(Boolean).join(top ? '\n' : ' ');
+    if (corpo) blocos.push('Exame pericial:' + (top ? '\n' : ' ') + corpo);
+    if (comp) blocos.push('Exames complementares: ' + comp);
+  } else if (prefs.titulo === 'sep') {
+    if (psi) blocos.push('Exame do estado mental:' + (top ? '\n' : ' ') + psi);
+    if (fis) blocos.push('Exame físico: ' + fis);
+    if (comp) blocos.push('Exames complementares: ' + comp);
+  } else {
+    if (psi) blocos.push(psi);
+    if (fis) blocos.push((top ? 'Exame físico: ' : '') + fis);
+    if (comp) blocos.push((top ? 'Exames complementares: ' : '') + comp);
+  }
+  const txt = top ? blocos.join('\n') : (prefs.titulo !== 'nao' ? blocos.join('\n\n') : blocos.join(' '));
+  // "//" (quebra de campo para o SIASS) não aparece no texto copiado; vai só para a divisão
+  const limpo = txt.replace(/(^|\s)\/\/\.?(?=\s|$)/g, ' ').replace(/ {2,}/g, ' ').replace(/ +([.,;])/g, '$1').trim();
+  document.getElementById('out').textContent = limpo;
+  document.getElementById('count').textContent = limpo.length.toLocaleString('pt-BR') + ' caracteres';
+  if (typeof sEstado !== 'undefined') { sEstado.textoExame = txt; siassRender(); }
+}
+
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600); }
+async function copy(){
+  const txt = document.getElementById('out').textContent; if (!txt) return toast('Nada para copiar');
+  try { await navigator.clipboard.writeText(txt); toast('Texto copiado'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+    if (ok) toast('Texto copiado');
+    else { const r = document.createRange(); r.selectNodeContents(document.getElementById('out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Texto selecionado — use Ctrl/Cmd+C'); }
+  }
+}
+
+const fmtEl = document.getElementById('format');
+fmtEl.querySelectorAll('button').forEach(b => {
+  b.classList.toggle('on', b.dataset.v === prefs.format);
+  b.onclick = () => { fmtEl.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); prefs.format = b.dataset.v; savePrefs(); render(); };
+});
+const titEl = document.getElementById('titulos');
+titEl.querySelectorAll('button').forEach(b => {
+  b.classList.toggle('on', b.dataset.v === prefs.titulo);
+  b.onclick = () => { titEl.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); prefs.titulo = b.dataset.v; savePrefs(); render(); };
+});
+document.getElementById('allNormal').onclick = () => { EXPSI.tudoNormal(st); EXPSI.repintar(); render(); };
+document.getElementById('clearAll').onclick = () => { EXPSI.limparTudo(st); st.compl = []; EXPSI.repintar(); render(); };
+document.getElementById('copy').onclick = copy;
+document.getElementById('fab').onclick = copy;
+
+/* ==== SIASS-CORE BEGIN ==== (dono: siass-pericia; divisão do texto para o SIASS + bookmarklets) */
+/* ════════════════════════════════════════════════════════════════════════
+   DIVISÃO PARA O SIASS (funções do divisor-texto, integradas)
+   Texto = antes + exame + depois. Quebra forçada: "//" como palavra isolada (entre espaços ou
+   numa linha própria) — nunca casa "https://"; "§" é texto comum (textos periciais) (as caixas "começa em novo campo" inserem a quebra sozinhas). Cada trecho é
+   dividido pelo limite do bloco (régua) sem cortar palavra; cada bloco vai para um campo.
+   ════════════════════════════════════════════════════════════════════════ */
+const SIASS_FIELDS = [
+  { v:'', l:'— não exportar —', lim:null },
+  { v:'descAnamnese', l:'Anamnese', lim:1200 },
+  // descEvolucaoAnamnese fica de fora: o campo existe no formulário (o bookmarklet colaria),
+  // mas não aparece na tela do SIASS — texto colado ali se perde.
+  { v:'descExameFisico', l:'Exame Físico / Clínico', lim:600 },
+  { v:'resultadoExame', l:'Resultado do Exame', lim:600 },
+  { v:'observacoesExame', l:'Observações Adicionais', lim:600 },
+  { v:'descricaoTerapeutica', l:'Terapêutica Instituída', lim:600 },
+];
+// Campo e limite pela POSIÇÃO do bloco (como no divisor-texto): 1 Anamnese, 2 Exame Físico,
+// 3 Resultado, 4 Observações (a 1ª tela do SIASS); depois alterna Resultado/Observações.
+// As quebras (// e as caixas "começa em novo campo") só fazem o trecho começar no bloco seguinte.
+const SIASS_DEF_FIELDS = ['descAnamnese','descExameFisico','resultadoExame','observacoesExame'];
+const SIASS_QUEBRA = /(?:^|\s+)\/\/\.?(?=\s|$)\s*/g;
+const sEstado = { tam:[], campo:[], textoExame:'' };
+const sLimDe = v => { const f = SIASS_FIELDS.find(x => x.v === v); return f && f.lim ? f.lim : null; };
+function sCampo(i){ if (sEstado.campo[i] != null) return sEstado.campo[i]; return i < 4 ? SIASS_DEF_FIELDS[i] : ((i - 4) % 2 === 0 ? 'resultadoExame' : 'observacoesExame'); }
+function sTam(i){ return sEstado.tam[i] != null ? sEstado.tam[i] : (i === 0 ? 1196 : 592); }
+// → [{txt, forcada, origem}]
+function sBlocos(){
+  const antes = document.getElementById('sTxtAntes').value.trim(), depois = document.getElementById('sTxtDepois').value.trim();
+  const ex = (sEstado.textoExame || '').trim();
+  const partes = [];
+  const add = (txt, origem, novoCampo) => {
+    txt.split(SIASS_QUEBRA).map(x => x.trim()).filter(Boolean).forEach((seg, k) => partes.push({ seg, origem, quebra: k > 0 || novoCampo }));
+  };
+  if (antes) add(antes, 'antes', false);
+  if (ex) add(ex, 'exame', !!antes && document.getElementById('sExNovo').checked);
+  if (depois) add(depois, 'depois', (!!antes || !!ex) && document.getElementById('sDepNovo').checked);
+  const juntos = [];
+  partes.forEach(p => { const u = juntos[juntos.length - 1]; if (u && !p.quebra) u.seg += ' ' + p.seg; else juntos.push(Object.assign({}, p)); });
+  const out = [];
+  juntos.forEach((p, k) => {
+    const t = p.seg; let pos = 0, primeiro = true;
+    while (pos < t.length) {
+      const size = sTam(out.length), end = pos + size;
+      let cut;
+      if (end >= t.length) cut = t.length;
+      else { cut = end; if (!/\s/.test(t[end])) { let j = end - 1; while (j > pos && !/\s/.test(t[j])) j--; if (j > pos) cut = j; } }
+      out.push({ txt: t.slice(pos, cut).trim(), forcada: k > 0 && primeiro, origem: p.origem });
+      pos = cut; while (pos < t.length && /\s/.test(t[pos])) pos++; primeiro = false;
+    }
+  });
+  const ret = document.getElementById('sReticencias').checked;
+  return out.filter(b => b.txt).map((b, i, arr) => Object.assign(b, { txt: ret ? (i > 0 && !b.forcada ? '...' : '') + b.txt + (i < arr.length - 1 && !arr[i + 1].forcada ? '...' : '') : b.txt }));
+}
+function sBookmarklet(data, label){
+  function siassFill(){
+    var DATA = '__DATA__', LABEL = '__LABEL__', filled = 0, errors = [];
+    DATA.forEach(function(item){
+      if (!item.field || !item.text) return;
+      var el = document.querySelector('[name="' + item.field + '"]');
+      if (!el) { errors.push(item.field); return; }
+      el.value = item.text;
+      ['input','change','blur'].forEach(function(ev){ el.dispatchEvent(new Event(ev, { bubbles:true })); });
+      el.dispatchEvent(new KeyboardEvent('keyup', { bubbles:true })); filled++;
+    });
+    var bad = errors.length > 0;
+    var msg = filled > 0 ? '\u2713 ' + LABEL + ': ' + filled + ' campo(s) preenchido(s). Revise e clique Gravar.' : '\u26a0 Nenhum campo encontrado. Verifique se o formul\u00e1rio est\u00e1 aberto.';
+    if (bad) msg += '<br><strong>\u26a0 N\u00e3o encontrado:</strong> ' + errors.join(', ');
+    var t = document.createElement('div'); t.innerHTML = msg;
+    t.style.cssText = ['position:fixed','top:16px','right:16px','background:' + (bad ? '#b45309' : '#1a5c4a'),'color:#fff','padding:12px 20px','border-radius:8px','font-size:14px','z-index:2147483647','font-family:-apple-system,system-ui,sans-serif','box-shadow:0 4px 20px rgba(0,0,0,.2)','max-width:340px','line-height:1.4'].join(';');
+    document.body.appendChild(t);
+    setTimeout(function(){ t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(function(){ t.remove(); }, 400); }, bad ? 8000 : 4000);
+  }
+  let src = siassFill.toString().replace("'__DATA__'", JSON.stringify(data)).replace("'__LABEL__'", JSON.stringify(label));
+  return 'javascript:' + encodeURIComponent('(' + src + ')()');
+}
+const sEsc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function siassRender(){
+  const bl = sBlocos(); const box = document.getElementById('sBlocos'); const st = document.getElementById('sStats');
+  if (!bl.length) { box.innerHTML = '<div class="lbl">Sem texto ainda.</div>'; document.getElementById('sBms').innerHTML = ''; st.textContent = ''; return; }
+  const tot = bl.reduce((a, b) => a + b.txt.length, 0);
+  st.textContent = bl.length + ' bloco' + (bl.length > 1 ? 's' : '') + ' · ' + tot.toLocaleString('pt-BR') + ' caracteres';
+  box.innerHTML = bl.map((b, i) => {
+    const cap = sTam(i), lim = sLimDe(sCampo(i)), over = !!lim && b.txt.length > lim, pct = Math.min(100, Math.round(b.txt.length / cap * 100));
+    const opts = SIASS_FIELDS.map(f => '<option value="' + f.v + '"' + (f.v === sCampo(i) ? ' selected' : '') + '>' + f.l + (f.lim ? ' (' + f.lim + ')' : '') + '</option>').join('');
+    return '<div class="sb"><div class="sb-hd"><b>Bloco ' + (i + 1) + '</b><span class="lbl">' + ({antes:'texto anterior',exame:'exame',depois:'texto posterior'})[b.origem] + '</span>' + (b.forcada ? '<span class="sb-forcada">novo campo</span>' : '') +
+      '<span class="sb-bar' + (over ? ' over' : '') + '"><i style="width:' + pct + '%"></i></span><span>' + b.txt.length + ' / ' + cap + '</span>' +
+      '<button class="mini" data-scopy="' + i + '">Copiar</button></div>' +
+      '<div class="sb-row">Limite <input type="range" min="100" max="3000" step="10" value="' + cap + '" data-stam="' + i + '"><span>' + cap + '</span></div>' +
+      '<div class="sb-row">🏥 <select data-scampo="' + i + '">' + opts + '</select>' + (over ? '<span class="sb-warn">⚠ ' + b.txt.length + ' > ' + lim + '</span>' : '') + '</div>' +
+      '<div class="sb-body">' + sEsc(b.txt) + '</div></div>';
+  }).join('');
+  // bookmarklets: Parte 1 = blocos 1–4 (primeira tela do SIASS); depois de dois em dois
+  const grupos = []; const pega = (a, z) => bl.slice(a, z).map((b, k) => ({ field:sCampo(a + k), text:b.txt })).filter(d => d.field);
+  { const d = pega(0, 4); if (d.length) grupos.push({ label:'Parte 1', range:'Blocos 1–' + Math.min(4, bl.length), data:d }); }
+  for (let a = 4, p = 2; a < bl.length; a += 2, p++) { const d = pega(a, a + 2); if (d.length) grupos.push({ label:'Parte ' + p, range:'Bloco' + (a + 2 <= bl.length ? 's ' + (a + 1) + '–' + (a + 2) : ' ' + (a + 1)), data:d }); }
+  document.getElementById('sBms').innerHTML = grupos.map(g => '<div class="bm-z"><p><b>' + g.label + '</b> · ' + g.range + '<br>→ ' + g.data.map(d => (SIASS_FIELDS.find(f => f.v === d.field) || {}).l).join(', ') + '</p><a class="bm-link" href="' + sBookmarklet(g.data, g.label) + '">🏥 SIASS — ' + g.label + '</a></div>').join('');
+}
+(function siassInit(){
+  ['sTxtAntes','sTxtDepois'].forEach(id => document.getElementById(id).addEventListener('input', siassRender));
+  ['sExNovo','sDepNovo','sReticencias'].forEach(id => document.getElementById(id).addEventListener('change', siassRender));
+  const box = document.getElementById('sBlocos');
+  box.addEventListener('input', e => { const i = e.target.dataset.stam; if (i != null) { sEstado.tam[+i] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; clearTimeout(sEstado.t); sEstado.t = setTimeout(siassRender, 120); } });
+  box.addEventListener('change', e => { const i = e.target.dataset.scampo; if (i != null) { sEstado.campo[+i] = e.target.value; siassRender(); } });
+  box.addEventListener('click', e => { const i = e.target.dataset.scopy; if (i == null) return; const b = sBlocos()[+i]; if (b) navigator.clipboard.writeText(b.txt).then(() => { e.target.textContent = '✓ Copiado'; setTimeout(() => { e.target.textContent = 'Copiar'; }, 1400); }); });
+})();
+/* ==== SIASS-CORE END ==== */
+
+EXPSI.tudoNormal(st);
+EXPSI.montar(document.getElementById('sections'), st, render, { psiquico:true, fisico:true, compl:true, cabecalho:true });
+render();
+</script>
+</body>
+</html>
