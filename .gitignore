@@ -9,3 +9,5 @@ publicar.log
 *.xlsx
 *.docx
 *.rtf
+
+_backups/
