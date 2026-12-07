@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perícia SIASS — CEFET-MG</title>
+<title>Perícia SIASS — UFCI-MG</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f3ee;--card:#fff;--ink:#1c2320;--mute:#6b736f;--line:#e0ded5;--ok:#1f5f5b;--okbg:#e2efec;--alt:#a8461f;--altbg:#f9e7dd}
@@ -44,7 +44,7 @@ aside{position:sticky;top:74px;align-self:start;display:flex;flex-direction:colu
 .outhead h2{font-size:14px;margin:0;flex:1}
 #count{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 #out{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-family:'IBM Plex Serif',Georgia,serif;font-size:15px;line-height:1.62;white-space:pre-wrap;max-height:calc(100vh - 170px);overflow:auto;min-height:200px}
-#out:empty::before{content:"Selecione as opções ao lado.";color:var(--mute)}
+#out:empty::before{content:"Preencha as etapas ao lado: o texto do registro aparece aqui.";color:var(--mute)}
 .chk{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--mute);cursor:pointer}
 .legend{font-size:12px;color:var(--mute);display:flex;gap:12px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
@@ -88,59 +88,187 @@ aside{position:sticky;top:74px;align-self:start;display:flex;flex-direction:colu
  .glabel{width:auto;padding-top:0}
  #fab{display:block;position:fixed;right:16px;bottom:16px;z-index:10;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 }
+/* ── Layout do fluxo pericial (v0.2) ── */
+.hint{flex:1 1 380px}
+.ver{font-size:11px;font-weight:400;color:var(--mute);margin-left:6px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:20px;padding:20px;max-width:1440px;margin:0 auto}
+#fluxo{display:flex;flex-direction:column;gap:12px;min-width:0}
+.etapa{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px 12px;transition:box-shadow .15s,border-color .15s}
+.etapa.ativa{border-color:#d9b23a;box-shadow:0 0 0 3px #f8eab9}
+.ehead{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.ehead h2{font-size:14.5px;margin:0;font-weight:600}
+.enum{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;font-weight:600;flex:none;margin-right:2px}
+.esum{flex:1;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.etapa:not(.fechada) .esum{visibility:hidden}
+.ebody{margin-top:10px}
+.etapa.fechada .ebody{display:none}
+.etapa.fechada .tog{transform:rotate(-90deg)}
+.campo{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;line-height:1.5;resize:vertical;background:#fbfbf9}
+.campo:focus{outline:none;border-color:var(--ok);background:#fff}
+.bmbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1.5px dashed #a7d9c8;background:#e0f2ec;border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.bmbox .lbl{flex:1 1 300px}
+.ajustes{margin:0 0 8px}.ajustes summary{cursor:pointer}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:8px 0}
+.grid3 label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink)}
+.grid3 small{color:var(--mute)}
+.grid3 textarea{border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit;font-size:12.5px}
+.ebar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:6px}
+.doc{margin:6px 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fbfbf9;display:flex;flex-direction:column;gap:5px}
+.dl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dl .pre{font-size:12px;color:var(--mute)}
+.doc select[data-k=tipo]{flex:0 0 190px}.w-data{flex:0 0 110px}.w-dias{flex:0 0 70px}.w-nome{flex:1 1 220px}.w-crm{flex:0 0 80px}.w-uf{flex:0 0 64px}.w-rqe{flex:0 0 120px}.w-esp{flex:1 1 150px}.w-cid{flex:0 0 80px}.w-cidd{flex:1 1 300px}
+.dl .x{margin-left:auto}
+.doc select,.doc input,.doc textarea{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fff;min-width:0}
+.doc textarea{width:100%}
+.doc textarea{resize:vertical}
+.doc .x{border:0;background:none;cursor:pointer;color:var(--mute);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--ok);color:var(--ok)}
+.instr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.pill{font-size:12px;border:1px dashed var(--line);border-radius:999px;padding:3px 10px;color:var(--mute)}
+#out .part{display:block;border-radius:6px;padding:2px 4px;margin:0 -4px 10px;transition:background .15s}
+#out .part.ativa{background:#fbefc4}
+#out .part:last-child{margin-bottom:0}
+.siass h2 .enum{margin-right:8px;vertical-align:1px}
+footer{max-width:1440px;margin:0 auto;padding:14px 20px 28px;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:960px){.lay{grid-template-columns:1fr;padding:12px}.grid3{grid-template-columns:1fr}.doc{grid-template-columns:1fr 1fr}}
+.psicab{display:flex;align-items:center;gap:10px;margin:10px 0 6px;font-size:13px;color:var(--ok);cursor:default}
+.psicab .psisum{flex:1;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.psibloco{border-left:3px solid var(--okbg);padding-left:10px}
+.docex{margin:8px 0;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fbfbf9}.docex summary{cursor:pointer;font-size:13px;font-weight:500}
+.meds{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.meds .dl{width:100%}
 </style>
 </head>
 <body>
 <header>
-  <h1>Perícia SIASS</h1>
-  <span><span class="lbl">Formato</span>
-    <span class="seg" id="format"><button data-v="corrido" class="on">Texto corrido</button><button data-v="topicos">Por tópicos</button></span></span>
-  <span><span class="lbl">Títulos</span>
-    <span class="seg" id="titulos" title="Por exame: “Exame do estado mental:”, “Exame físico:”… · Exame pericial: um título só para estado mental + exame físico"><button data-v="nao">Nenhum</button><button data-v="sep">Por exame</button><button data-v="pericial">Exame pericial</button></span></span>
+  <h1>Perícia SIASS <small class="ver" id="verTop"></small></h1>
+  <span class="lbl hint">Do início ao fim do registro: identificação → documentos → história → prontuário → exame → instrumentos → conclusão → envio ao SIASS.</span>
   <span class="spacer"></span>
-  <button class="btn" id="allNormal">Tudo normal</button>
-  <button class="btn" id="clearAll">Limpar tudo</button>
+  <a class="btn" id="manualLink" href="manual.html" target="_blank" rel="noopener" style="text-decoration:none" title="Como usar a ferramenta (abre em nova aba)">Manual de uso</a>
+  <button class="btn" id="expandAll" title="Abrir ou fechar todas as etapas">Abrir/fechar etapas</button>
+  <button class="btn" id="novoReg" title="Apaga tudo o que foi digitado nesta página">Novo registro</button>
 </header>
 
-<main>
-  <div id="sections"></div>
-  <aside>
-    <div class="outhead">
-      <h2>Texto gerado</h2>
-      <span id="count">0 caracteres</span>
-      <button class="btn primary" id="copy">Copiar</button>
+<main class="lay">
+<div id="fluxo">
+
+<section class="etapa" data-p="ident" id="e-ident">
+  <div class="ehead"><span class="enum">1</span><h2>Identificação do periciado</h2><span class="esum"></span><button class="mini tog" type="button">▾</button></div>
+  <div class="ebody">
+    <div class="bmbox">
+      <a class="bm-link" id="rBm" href="#">📋 SIASS — Resumo do periciado</a>
+      <span class="lbl">Arraste para a barra de favoritos (uma vez só). No SIASS, clique nele <b>na tela da perícia</b> (idade, cargo, órgão, lotação, tipo de perícia; familiar ou pensionista quando for o caso) e <b>no Prontuário</b> (dias de licença em todo o histórico por capítulo do CID e o período recente). Só leitura: nada é gravado no SIASS nem enviado a outro site.</span>
     </div>
-    <div id="out"></div>
-    <div class="legend"><span><span class="dot" style="background:var(--ok)"></span>sem alteração</span><span><span class="dot" style="background:var(--alt)"></span>alterado</span><span>Clique de novo para desmarcar.</span></div>
-  </aside>
+    <details class="lbl ajustes"><summary><b>Ajustes do texto</b> (campi, siglas, correções de palavras) <span id="rAviso" style="display:none;color:#a05a00">· alterado: arraste o botão de novo para a barra de favoritos</span></summary>
+      <div class="grid3">
+        <label><span>Campi pela sigla da lotação <small>uma por linha: AX = Araxá</small></span><textarea id="rCampi" rows="3"></textarea></label>
+        <label><span>Siglas em maiúsculas <small>além das conhecidas (UFs, PRF, INSS…)</small></span><textarea id="rSiglas" rows="3" placeholder="ex.: DEMAT DEFIS"></textarea></label>
+        <label><span>Correções de palavras <small>uma por linha: CASSIA = cássia</small></span><textarea id="rDic" rows="3"></textarea></label>
+      </div>
+      Os ajustes ficam só neste navegador e vão embutidos no botão.
+    </details>
+    <textarea class="campo" id="tIdent" rows="3" placeholder="Cole aqui o texto do painel da tela da perícia (“Copiar resumo”)…"></textarea>
+  </div>
+</section>
+
+<section class="etapa" data-p="docs" id="e-docs">
+  <div class="ehead"><span class="enum">2</span><h2>Documentos apresentados</h2><span class="esum"></span><button class="mini tog" type="button">▾</button></div>
+  <div class="ebody">
+    <div class="chips" id="docAdd"></div>
+    <div id="docList"></div>
+    <details id="docExames" class="docex xp"><summary>Exames complementares <span class="lbl">(estruturado, como no Hub: escolha o grupo, clique no exame e digite o resultado)</span></summary></details>
+    <textarea class="campo" id="tDocs" rows="2" placeholder="Outros documentos ou observações sobre eles (texto livre)…"></textarea>
+  </div>
+</section>
+
+<section class="etapa" data-p="hist" id="e-hist">
+  <div class="ehead"><span class="enum">3</span><h2>Queixas e história atual</h2><span class="esum"></span><button class="mini tog" type="button">▾</button></div>
+  <div class="ebody">
+    <textarea class="campo" id="tHist" rows="6" placeholder="Queixa, história da moléstia atual, tratamento em curso, relato do periciado…"></textarea>
+  </div>
+</section>
+
+<section class="etapa" data-p="pront" id="e-pront">
+  <div class="ehead"><span class="enum">4</span><h2>Resumo do prontuário</h2><span class="esum"></span><button class="mini tog" type="button">▾</button></div>
+  <div class="ebody">
+    <textarea class="campo" id="tPront" rows="3" placeholder="Cole aqui o texto do painel no Prontuário do SIASS (mesmo botão 📋), e complete se quiser…"></textarea>
+  </div>
+</section>
+
+<section class="etapa" data-p="exame" id="e-exame">
+  <div class="ehead"><span class="enum">5</span><h2>Exame pericial</h2><span class="esum"></span><button class="mini tog" type="button">▾</button></div>
+  <div class="ebody">
+    <div class="ebar">
+      <label class="chk"><input type="checkbox" id="psiOn" checked> Incluir exame do estado mental</label>
+      <span><span class="lbl">Formato</span>
+        <span class="seg" id="format"><button data-v="corrido" class="on">Texto corrido</button><button data-v="topicos">Por tópicos</button></span></span>
+      <span><span class="lbl">Títulos</span>
+        <span class="seg" id="titulos" title="Por exame: “Exame do estado mental:”, “Exame físico:”… · Exame pericial: um título só para estado mental + exame físico"><button data-v="nao">Nenhum</button><button data-v="sep">Por exame</button><button data-v="pericial">Exame pericial</button></span></span>
+      <span class="spacer"></span>
+      <button class="mini" id="allNormal" type="button">Tudo normal</button>
+      <button class="mini" id="clearAll" type="button">Limpar exame</button>
+    </div>
+    <div class="lbl" style="margin:2px 0 6px">Clique no título de cada seção para abrir ou recolher; recolhida, ela mostra o resumo do que foi marcado.</div>
+    <div id="sections"></div>
+  </div>
+</section>
+
+<section class="etapa" data-p="instr" id="e-instr">
+  <div class="ehead"><span class="enum">6</span><h2>Instrumentos estruturados</h2><span class="esum"></span><button class="mini tog" type="button">▾</button></div>
+  <div class="ebody">
+    <div id="instrBox"></div>
+    <textarea class="campo" id="tInstr" rows="2" placeholder="Outros resultados ou comentários sobre os instrumentos (texto livre)…"></textarea>
+  </div>
+</section>
+
+<section class="etapa" data-p="concl" id="e-concl">
+  <div class="ehead"><span class="enum">7</span><h2>Conclusão e observações</h2><span class="esum"></span><button class="mini tog" type="button">▾</button></div>
+  <div class="ebody">
+    <textarea class="campo" id="tConcl" rows="3" placeholder="Discussão, conclusão pericial, conduta, observações…"></textarea>
+  </div>
+</section>
+
+</div>
+<aside>
+  <div class="outhead">
+    <h2>Texto do registro</h2>
+    <span id="count">0 caracteres</span>
+    <button class="btn primary" id="copy">Copiar</button>
+  </div>
+  <div id="out"></div>
+  <div class="legend"><span><span class="dot" style="background:#f3d36b"></span>parte em edição</span><span>Digite <b>//</b> isolado para forçar novo campo no SIASS.</span></div>
+</aside>
 </main>
-<section class="siass" id="siass">
+
+<section class="siass etapa-fim" id="siass">
   <div class="siass-head">
-    <h2>🏥 Divisão para o SIASS</h2>
-    <span class="lbl">Texto anterior + exame + texto posterior → blocos no limite de cada campo → bookmarklets que colam no formulário.</span>
+    <h2><span class="enum">8</span>Envio ao SIASS</h2>
+    <span class="lbl">O texto do registro é dividido no limite de cada campo; os botões abaixo colam os blocos no formulário do SIASS.</span>
   </div>
-  <div class="siass-in">
-    <label><span>Texto antes do exame <small>anamnese / evolução (opcional)</small></span>
-      <textarea id="sTxtAntes" rows="4" placeholder="Cole aqui a anamnese ou evolução…"></textarea></label>
-    <label><span>Texto depois do exame <small>conduta / observações (opcional)</small></span>
-      <textarea id="sTxtDepois" rows="3" placeholder="Opcional…"></textarea></label>
-  </div>
+  <textarea id="sTxtAntes" hidden></textarea><textarea id="sTxtDepois" hidden></textarea>
   <div class="siass-opts">
     <label class="chk"><input type="checkbox" id="sExNovo" checked> Exame começa em novo campo</label>
-    <label class="chk"><input type="checkbox" id="sDepNovo" checked> Texto posterior começa em novo campo</label>
+    <label class="chk"><input type="checkbox" id="sDepNovo" checked> Instrumentos e conclusão começam em novo campo</label>
     <label class="chk"><input type="checkbox" id="sReticencias"> Marcar continuação com “...”</label>
-    <span class="lbl">Quebra manual de campo: digite <b>//</b> separado por espaços ou numa linha própria (o “§” é tratado como texto normal).</span>
   </div>
   <div class="siass-stats" id="sStats"></div>
   <div id="sBlocos" class="siass-blocos"></div>
   <div class="siass-bm">
     <div id="sBms"></div>
-    <p class="lbl">⟳ Os bookmarklets se atualizam a cada mudança. Arraste para a barra de favoritos e clique com o formulário do SIASS aberto. Nenhum bookmarklet envia o formulário — revise e clique em Gravar.</p>
+    <p class="lbl">⟳ Os botões se atualizam a cada mudança. Arraste para a barra de favoritos e clique com o formulário do SIASS aberto. Nenhum botão grava o formulário: revise e clique em Gravar.</p>
   </div>
 </section>
+
+<footer>
+  <span><b>siass-pericia</b> <span id="verFoot"></span></span>
+  <span>Criado por Dr. Gustavo Coutinho de Faria, médico psiquiatra · SIASS UFCI-MG, Divisão de Saúde</span>
+  <span>Página sem servidor: nada do que é digitado sai deste navegador.</span>
+</footer>
 <button class="btn primary" id="fab">Copiar texto</button>
 <div id="toast"></div>
 
+<script src="cid10.js"></script>  <!-- opcional: tabela CID-10 (DATASUS) para a descrição automática -->
 <script>
 /* ==== EXPSI-CORE BEGIN ====
    Núcleo do Gerador de Exame Psíquico — compartilhado entre o "Gerador de Exame Psíquico.html"
@@ -243,7 +371,11 @@ const EXAMES_GRUPOS = [
   ['Vitaminas', ['vitamina B12','vitamina D','ácido fólico']],
   ['Endócrino', ['TSH','T4 livre','prolactina','cortisol','beta-HCG','testosterona']],
   ['Nível sérico', ['litemia','valproato sérico','carbamazepina sérica','clozapina sérica']],
-  ['Cardio e neuro', ['ECG','EEG','ressonância de crânio','tomografia de crânio','polissonografia']],
+  ['Cardiológicos', ['ECG','Holter 24 h','MAPA','ecocardiograma','teste ergométrico']],
+  ['Neuro', ['EEG','ressonância de crânio','tomografia de crânio','polissonografia']],
+  ['Imagem', ['radiografia','ultrassonografia','tomografia','ressonância magnética']],
+  ['Endoscopia', ['endoscopia digestiva alta','colonoscopia']],
+  ['Anatomopatológico', ['anatomopatológico','biópsia']],
   ['Toxicológico e sorologias', ['exame toxicológico','HIV','sífilis','hepatite B','hepatite C']],
 ];
 const EXAMES_COMUNS = EXAMES_GRUPOS.reduce((a, g) => a.concat(g[1]), []);
@@ -634,18 +766,133 @@ return { SECTIONS, FISICO, VITAIS, EXAMES_COMUNS, EXAMES_GRUPOS, qual, novoEstad
 /* ==== EXPSI-CORE END ==== */
 
 
-/* ---------- página avulsa ---------- */
+/* ---------- página (fluxo pericial) ---------- */
+const VERSAO = 'v0.5 · 07/12/2026';
 const st = EXPSI.novoEstado();
 const prefs = { format:'corrido', titulo:'pericial' };  // titulo: 'nao' | 'sep' | 'pericial'
-try { const p = JSON.parse(localStorage.getItem('siassPericiaPrefs') || '{}'); if (p.format) prefs.format = p.format; if (typeof p.titulo === 'boolean') prefs.titulo = p.titulo ? 'sep' : 'nao'; else if (['nao','sep','pericial'].indexOf(p.titulo) >= 0) prefs.titulo = p.titulo; } catch (e) {}
+try { const p = JSON.parse(localStorage.getItem('siassPericiaPrefs') || '{}'); if (p.format) prefs.format = p.format; if (typeof p.titulo === 'boolean') prefs.titulo = p.titulo ? 'sep' : 'nao'; else if (['nao','sep','pericial'].indexOf(p.titulo) >= 0) prefs.titulo = p.titulo; if (typeof p.psi === 'boolean') prefs.psi = p.psi; if (p.fechadas) prefs.fechadas = p.fechadas; } catch (e) {}
 function savePrefs(){ try { localStorage.setItem('siassPericiaPrefs', JSON.stringify(prefs)); } catch (e) {} }
+const $ = id => document.getElementById(id);
+const val = id => ($(id).value || '').trim();
 
+/* Documentos apresentados: linhas estruturadas → uma frase por documento */
+/* Cada tipo de documento tem os próprios campos:
+   data, dias (afastamento), med (médico: nome, CRM nº, UF, RQE, especialidade), psi (psicólogo: nome, CRP),
+   livre (emitente em texto livre), nomeDoc, cid (+ diagnóstico), meds (lista de medicamentos), txt (conteúdo). */
+const DOC_TIPOS = [
+  { id:'atestado', nome:'Atestado', g:'m', campos:['data','dias','med','cid','txt'], ph:'observação do atestado (opcional)…', diasTxt:'com recomendação de afastamento por' },
+  { id:'relatorio', nome:'Relatório médico', g:'m', campos:['data','med','cid','dias','txt'], ph:'diagnóstico, tratamento em curso, evolução, recomendações…', diasTxt:'sugerindo afastamento por', diasPh:'dias sugeridos' },
+  { id:'laudo_np', nome:'Laudo neuropsicológico', g:'m', campos:['data','psi','cid','txt'], ph:'instrumentos aplicados, resultados principais e conclusão…' },
+  { id:'laudo', nome:'Laudo', g:'m', campos:['data','med','cid','txt'], ph:'achados e conclusão do laudo…' },
+  { id:'exame', nome:'Exame', g:'m', especial:true },
+  { id:'receita', nome:'Receita', g:'f', campos:['data','med','meds','txt'], ph:'observações da receita (opcional)…' },
+  { id:'decl', nome:'Declaração', g:'f', campos:['data','livre','txt'], ph:'o que a declaração informa (comparecimento, acompanhamento…)…' },
+  { id:'outro', nome:'Outro documento', g:'m', campos:['nomeDoc','data','livre','txt'], ph:'conteúdo relevante…' }
+];
+const tipoDe = id => DOC_TIPOS.find(t => t.id === id) || DOC_TIPOS[DOC_TIPOS.length - 1];
+const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+const docs = [];
+/* Médicos já digitados (dado profissional público): CRM+UF → nome, RQE, especialidade. Só neste navegador. */
+const MED_K = 'siassPericiaMedicos';
+let medicos = {}; try { medicos = JSON.parse(localStorage.getItem(MED_K) || '{}'); } catch (e) {}
+const medSalvar = d => { if (!d.crm || !d.nome) return; medicos[d.uf + d.crm] = { nome:d.nome, rqe:d.rqe, esp:d.esp }; try { localStorage.setItem(MED_K, JSON.stringify(medicos)); } catch (e) {} };
+/* Máscaras */
+function mascData(v){ const d = v.replace(/\D/g, '').slice(0, 8); return d.length > 4 ? d.slice(0,2) + '/' + d.slice(2,4) + '/' + d.slice(4) : d.length > 2 ? d.slice(0,2) + '/' + d.slice(2) : d; }
+function mascCid(v){ const s = v.toUpperCase().replace(/[^A-Z0-9]/g, ''); const m = /^([A-Z])(\d{0,2})(\d?)/.exec(s); if (!m) return ''; return m[1] + m[2] + (m[3] ? '.' + m[3] : ''); }
+function mascarar(inp, fn){ const fim = inp.selectionStart === inp.value.length; const v = fn(inp.value); if (v !== inp.value) { inp.value = v; if (fim) inp.setSelectionRange(v.length, v.length); } }
+/* CID-10: descrição automática se a tabela (cid10.js, DATASUS) estiver carregada */
+const cidDesc = c => (window.CID10 && (window.CID10[c.replace('.', '')] || window.CID10[c.slice(0,3)])) || '';
+function docFrase(d){
+  const t = tipoDe(d.tipo), c = t.campos, tem = f => c.indexOf(f) >= 0;
+  const nome = (d.tipo === 'outro' && d.nomeDoc) ? d.nomeDoc : t.nome.toLowerCase();
+  let s = 'Apresenta ' + nome + (d.data ? ' de ' + d.data : '');
+  const por = t.g === 'f' ? 'emitida por ' : 'emitido por ';
+  if (tem('med') && (d.nome || d.crm)) s += ', ' + por + [d.nome, d.crm ? '(CRM-' + d.uf + ' ' + d.crm + (d.rqe ? ', RQE ' + d.rqe : '') + (d.esp ? ', ' + d.esp : '') + ')' : (d.esp ? '(' + d.esp + ')' : '')].filter(Boolean).join(' ');
+  if (tem('psi') && (d.nome || d.crp)) s += ', ' + por + [d.nome, d.crp ? '(CRP ' + d.crp + ')' : ''].filter(Boolean).join(' ');
+  if (tem('livre') && d.emit) s += ', ' + por + d.emit;
+  if (tem('cid') && d.cid) s += ', CID ' + d.cid + (d.cidd ? ' - ' + d.cidd : '');
+  if (tem('dias') && d.dias) s += ', ' + t.diasTxt + ' ' + d.dias + ' dias';
+  if (tem('meds')) { const m = (d.meds || []).filter(x => x.n).map(x => x.n + (x.p ? ', ' + x.p : '')); if (m.length) s += ', com prescrição de ' + m.join('; '); }
+  if (d.txt) s += (tem('meds') ? '. ' + d.txt.charAt(0).toUpperCase() + d.txt.slice(1) : ': ' + d.txt).replace(/\.\s*$/, '');
+  return s + '.';
+}
+let complTxt = '';
+function docsTexto(){ return docs.map(docFrase).concat(complTxt ? ['Exames complementares: ' + complTxt] : []).concat(val('tDocs') ? [val('tDocs')] : []).join(' '); }
+function docsPintar(){
+  const box = $('docList'); box.innerHTML = '';
+  docs.forEach((d, i) => {
+    const t = tipoDe(d.tipo), tem = f => t.campos.indexOf(f) >= 0;
+    const row = document.createElement('div'); row.className = 'doc';
+    const inp = (k, ph, cls, extra) => '<input data-k="' + k + '" class="' + (cls || '') + '" placeholder="' + ph + '" value="' + esc(d[k]) + '"' + (extra || '') + '>';
+    let h = '<div class="dl"><select data-k="tipo">' + DOC_TIPOS.filter(x => !x.especial).map(x => '<option value="' + x.id + '"' + (x.id === d.tipo ? ' selected' : '') + '>' + x.nome + '</option>').join('') + '</select>'
+      + (tem('nomeDoc') ? inp('nomeDoc', 'qual documento', 'w-nome') : '')
+      + inp('data', 'dd/mm/aaaa', 'w-data', ' inputmode="numeric"')
+      + (tem('dias') ? inp('dias', t.diasPh || 'dias', 'w-dias', ' inputmode="numeric"') : '')
+      + '<button class="x" type="button" title="Remover">×</button></div>';
+    if (tem('med')) h += '<div class="dl">' + inp('nome', 'médico(a): nome', 'w-nome') + '<span class="pre">CRM</span>' + inp('crm', 'nº', 'w-crm', ' inputmode="numeric"')
+      + '<select data-k="uf" class="w-uf">' + UFS.map(u => '<option' + (u === d.uf ? ' selected' : '') + '>' + u + '</option>').join('') + '</select>'
+      + inp('rqe', 'RQE (opcional)', 'w-rqe', ' inputmode="numeric"') + inp('esp', 'especialidade', 'w-esp') + '</div>';
+    if (tem('psi')) h += '<div class="dl">' + inp('nome', 'psicólogo(a) / neuropsicólogo(a): nome', 'w-nome') + '<span class="pre">CRP</span>' + inp('crp', 'ex.: 04/12345', 'w-rqe') + '</div>';
+    if (tem('livre')) h += '<div class="dl">' + inp('emit', 'emitente: nome, profissão ou instituição', 'w-nome') + '</div>';
+    if (tem('cid')) h += '<div class="dl">' + inp('cid', 'CID', 'w-cid') + inp('cidd', window.CID10 ? 'diagnóstico (automático pelo CID)' : 'diagnóstico (opcional)', 'w-cidd') + '</div>';
+    if (tem('meds')) {
+      if (!d.meds || !d.meds.length) d.meds = [{ n:'', p:'' }];
+      h += '<div class="meds">' + d.meds.map((m, j) => '<div class="dl"><input data-m="' + j + '" data-f="n" class="w-nome" placeholder="medicamento e concentração (ex.: sertralina 50 mg)" value="' + esc(m.n) + '"><input data-m="' + j + '" data-f="p" class="w-esp" placeholder="posologia (ex.: 1 cp pela manhã) ⏎" value="' + esc(m.p) + '"><button class="x" type="button" data-mx="' + j + '" title="Remover medicamento">×</button></div>').join('')
+        + '<button class="chip" type="button" data-madd="1">+ medicamento</button></div>';
+    }
+    h += '<textarea data-k="txt" rows="' + (d.tipo === 'laudo_np' || d.tipo === 'relatorio' ? 3 : 1) + '" placeholder="' + t.ph + '">' + esc(d.txt) + '</textarea>';
+    row.innerHTML = h;
+    row.addEventListener('input', e => {
+      const el = e.target;
+      if (el.dataset.m != null) { d.meds[+el.dataset.m][el.dataset.f] = el.value; compor(); return; }
+      const k = el.dataset.k; if (!k || k === 'tipo' || k === 'uf') return;
+      if (k === 'data') mascarar(el, mascData);
+      if (k === 'cid') { mascarar(el, mascCid); const desc = cidDesc(el.value); const dd = row.querySelector('[data-k=cidd]'); if (desc && (!d.cidd || d._cidAuto)) { d.cidd = desc; d._cidAuto = true; dd.value = desc; } }
+      if (k === 'dias' || k === 'crm' || k === 'rqe') el.value = el.value.replace(/\D/g, '');
+      if (k === 'cidd') d._cidAuto = false;
+      d[k] = el.value;
+      const inserindo = e.inputType && /^insert/.test(e.inputType) && el.selectionStart === el.value.length;
+      if (inserindo) {
+        const vai = f => { const n = row.querySelector('[data-k=' + f + ']') || row.querySelector('[data-m="0"]') || row.querySelector('[data-k=txt]'); if (n) { n.focus(); if (n.select && n.value) n.select(); } };
+        if (k === 'data' && el.value.length === 10) vai(tem('dias') ? 'dias' : tem('med') || tem('psi') ? 'nome' : tem('livre') ? 'emit' : 'txt');
+        if (k === 'cid' && el.value.length === 5) vai(d.cidd ? 'txt' : 'cidd');
+      }
+      if (k === 'crm' && medicos[d.uf + d.crm]) { const m = medicos[d.uf + d.crm]; ['nome','rqe','esp'].forEach(f => { if (!d[f] && m[f]) { d[f] = m[f]; row.querySelector('[data-k=' + f + ']').value = m[f]; } }); }
+      compor();
+    });
+    row.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.f === 'p') { e.preventDefault(); d.meds.push({ n:'', p:'' }); docsPintar(); compor(); const q = $('docList').children[i].querySelectorAll('[data-f=n]'); q[q.length - 1].focus(); } });
+    row.addEventListener('change', e => {
+      const k = e.target.dataset.k;
+      if (k === 'tipo') { d.tipo = e.target.value; docsPintar(); compor(); return; }
+      if (k === 'uf') { d.uf = e.target.value; try { localStorage.setItem('siassPericiaUF', d.uf); } catch (x) {} compor(); }
+      if (tem('med') && ['nome','crm','rqe','esp','uf'].indexOf(k) >= 0) medSalvar(d);
+    });
+    row.addEventListener('click', e => {
+      if (e.target.matches('.dl > .x:not([data-mx])')) { docs.splice(i, 1); docsPintar(); compor(); }
+      else if (e.target.dataset.mx != null) { d.meds.splice(+e.target.dataset.mx, 1); docsPintar(); compor(); }
+      else if (e.target.dataset.madd) { d.meds.push({ n:'', p:'' }); docsPintar(); compor(); const q = $('docList').children[i].querySelectorAll('[data-f=n]'); q[q.length - 1].focus(); }
+    });
+    box.appendChild(row);
+  });
+}
+function esc(s){ return String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+$('docAdd').innerHTML = DOC_TIPOS.map(t => '<button class="chip" type="button" data-t="' + t.id + '">+ ' + t.nome + '</button>').join('');
+$('docAdd').onclick = e => {
+  const t = e.target.dataset.t; if (!t) return;
+  if (t === 'exame') { const x = $('docExames'); x.open = true; x.scrollIntoView({ block:'start', behavior:'smooth' }); const i = x.querySelector('input'); if (i) i.focus(); return; }
+  let uf = 'MG'; try { uf = localStorage.getItem('siassPericiaUF') || 'MG'; } catch (x) {}
+  docs.push({ tipo:t, data:'', dias:'', nome:'', crm:'', uf:uf, rqe:'', esp:'', crp:'', emit:'', nomeDoc:'', cid:'', cidd:'', meds:[], txt:'' }); docsPintar(); compor();
+  const r = $('docList').lastElementChild; if (r) (r.querySelector('[data-k=nomeDoc]') || r.querySelector('[data-k=data]')).focus();
+};
+
+/* Texto do exame (núcleo EXPSI) */
+let exameTxt = '';
 function render(){
-  const psi = [EXPSI.textoModalidade(st), EXPSI.textoPsiquico(st, prefs.format)].filter(Boolean).join(prefs.format === 'topicos' ? '\n' : ' ');
-  const fis = EXPSI.textoFisico(st), comp = EXPSI.textoCompl(st, false);
+  const psiOn = prefs.psi !== false;
+  const psi = psiOn ? [EXPSI.textoModalidade(st), (EXPSI.textoPsiquico(st, prefs.format) || '').replace('cuidados pessoais e com vestes', 'cuidados pessoais, com vestes')].filter(Boolean).join(prefs.format === 'topicos' ? '\n' : ' ') : '';
+  const fis = EXPSI.textoFisico(st), comp = ''; complTxt = EXPSI.textoCompl(st, false);  // exames complementares vão para “Documentos apresentados”
   const top = prefs.format === 'topicos', blocos = [];
   if (prefs.titulo === 'pericial') {
-    // "Exame pericial:" engloba estado mental + exame físico; complementares com título próprio
     const corpo = [psi, fis ? (top ? 'Exame físico: ' : '') + fis : ''].filter(Boolean).join(top ? '\n' : ' ');
     if (corpo) blocos.push('Exame pericial:' + (top ? '\n' : ' ') + corpo);
     if (comp) blocos.push('Exames complementares: ' + comp);
@@ -658,42 +905,84 @@ function render(){
     if (fis) blocos.push((top ? 'Exame físico: ' : '') + fis);
     if (comp) blocos.push((top ? 'Exames complementares: ' : '') + comp);
   }
-  const txt = top ? blocos.join('\n') : (prefs.titulo !== 'nao' ? blocos.join('\n\n') : blocos.join(' '));
-  // "//" (quebra de campo para o SIASS) não aparece no texto copiado; vai só para a divisão
-  const limpo = txt.replace(/(^|\s)\/\/\.?(?=\s|$)/g, ' ').replace(/ {2,}/g, ' ').replace(/ +([.,;])/g, '$1').trim();
-  document.getElementById('out').textContent = limpo;
-  document.getElementById('count').textContent = limpo.length.toLocaleString('pt-BR') + ' caracteres';
-  if (typeof sEstado !== 'undefined') { sEstado.textoExame = txt; siassRender(); }
+  exameTxt = top ? blocos.join('\n') : (prefs.titulo !== 'nao' ? blocos.join('\n\n') : blocos.join(' '));
+  if (window._psiAplica) window._psiAplica();
+  compor();
 }
 
-function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600); }
+/* Junta as etapas no texto do registro (prévia sempre visível) e alimenta a divisão para o SIASS */
+const PARTES = ['ident','docs','hist','pront','exame','instr','concl'];
+const semQuebra = t => t.replace(/(^|\s)\/\/\.?(?=\s|$)/g, ' ').replace(/ {2,}/g, ' ').replace(/ +([.,;])/g, '$1').trim();
+let parteAtiva = null;
+function textos(){ return { ident:val('tIdent'), docs:docsTexto(), hist:val('tHist'), pront:val('tPront'), exame:exameTxt.trim(), instr:[window.instrTexto ? window.instrTexto() : '', val('tInstr')].filter(Boolean).join('\n'), concl:val('tConcl') }; }
+function compor(){
+  const T = textos(), out = $('out'); out.innerHTML = ''; let total = '';
+  PARTES.forEach(p => {
+    const e = document.querySelector('.etapa[data-p="' + p + '"] .esum'); if (e) e.textContent = semQuebra(T[p]).slice(0, 160);
+    if (!T[p]) return;
+    const sp = document.createElement('span'); sp.className = 'part' + (p === parteAtiva ? ' ativa' : ''); sp.dataset.p = p;
+    sp.textContent = semQuebra(T[p]); out.appendChild(sp); total += (total ? '\n\n' : '') + sp.textContent;
+  });
+  $('count').textContent = total.length.toLocaleString('pt-BR') + ' caracteres';
+  out._texto = total;
+  $('sTxtAntes').value = ['ident','docs','hist','pront'].map(p => T[p]).filter(Boolean).join('\n');
+  $('sTxtDepois').value = ['instr','concl'].map(p => T[p]).filter(Boolean).join('\n');
+  if (typeof sEstado !== 'undefined') { sEstado.textoExame = T.exame; siassRender(); }
+}
+function marcar(p){
+  if (p === parteAtiva) return; parteAtiva = p;
+  document.querySelectorAll('.etapa').forEach(s => s.classList.toggle('ativa', s.dataset.p === p));
+  document.querySelectorAll('#out .part').forEach(s => s.classList.toggle('ativa', s.dataset.p === p));
+  const alvo = document.querySelector('#out .part.ativa'); if (alvo) alvo.scrollIntoView({ block:'nearest', behavior:'smooth' });
+}
+document.querySelectorAll('.etapa').forEach(sec => {
+  sec.addEventListener('focusin', () => marcar(sec.dataset.p));
+  sec.addEventListener('click', () => marcar(sec.dataset.p));
+  sec.querySelector('.ehead').addEventListener('click', e => { if (e.target.closest('input,select,textarea,a')) return; sec.classList.toggle('fechada'); salvarFechadas(); });
+});
+function salvarFechadas(){ prefs.fechadas = [...document.querySelectorAll('.etapa.fechada')].map(s => s.dataset.p); savePrefs(); }
+(prefs.fechadas || ['instr']).forEach(p => { const s = document.querySelector('.etapa[data-p="' + p + '"]'); if (s) s.classList.add('fechada'); });
+$('expandAll').onclick = () => { const todas = [...document.querySelectorAll('.etapa')]; const abrir = todas.some(s => s.classList.contains('fechada')); todas.forEach(s => s.classList.toggle('fechada', !abrir)); salvarFechadas(); };
+['tIdent','tDocs','tHist','tPront','tInstr','tConcl'].forEach(id => $(id).addEventListener('input', compor));
+
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600); }
 async function copy(){
-  const txt = document.getElementById('out').textContent; if (!txt) return toast('Nada para copiar');
+  const txt = $('out')._texto || ''; if (!txt) return toast('Nada para copiar');
   try { await navigator.clipboard.writeText(txt); toast('Texto copiado'); }
   catch (e) {
     const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
-    ta.remove();
-    if (ok) toast('Texto copiado');
-    else { const r = document.createRange(); r.selectNodeContents(document.getElementById('out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Texto selecionado — use Ctrl/Cmd+C'); }
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove();
+    toast(ok ? 'Texto copiado' : 'Não foi possível copiar; selecione o texto e use Ctrl/Cmd+C');
   }
 }
-
-const fmtEl = document.getElementById('format');
+const fmtEl = $('format');
 fmtEl.querySelectorAll('button').forEach(b => {
   b.classList.toggle('on', b.dataset.v === prefs.format);
   b.onclick = () => { fmtEl.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); prefs.format = b.dataset.v; savePrefs(); render(); };
 });
-const titEl = document.getElementById('titulos');
+const titEl = $('titulos');
 titEl.querySelectorAll('button').forEach(b => {
   b.classList.toggle('on', b.dataset.v === prefs.titulo);
   b.onclick = () => { titEl.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); prefs.titulo = b.dataset.v; savePrefs(); render(); };
 });
-document.getElementById('allNormal').onclick = () => { EXPSI.tudoNormal(st); EXPSI.repintar(); render(); };
-document.getElementById('clearAll').onclick = () => { EXPSI.limparTudo(st); st.compl = []; EXPSI.repintar(); render(); };
-document.getElementById('copy').onclick = copy;
-document.getElementById('fab').onclick = copy;
+/* "Tudo normal" enxuto: só as funções principais do estado mental; as demais ficam sem marcação (marque se quiser) */
+const PSI_PRINCIPAIS = ['apar','atit','cons','pens','humor','afeto','juizo'];
+/* Sugestão de exame normal pedida pelo Gustavo (07/12): sem comparecimento, idade aparente, contato visual, rapport, conteúdo do pensamento e desejo de tratamento */
+const PSI_TIRAR = { apar:['comp','idade'], atit:['olhar','rapp'], pens:['cont'], juizo:['tr'] };
+function enxugar(){ EXPSI.SECTIONS.forEach(s => { if (PSI_PRINCIPAIS.indexOf(s.id) < 0) { s.groups.forEach(g => { st.sel[s.id][g.id] = []; }); } else if (PSI_TIRAR[s.id]) { PSI_TIRAR[s.id].forEach(g => { if (st.sel[s.id][g]) st.sel[s.id][g] = []; }); } }); }
+function tudoNormal(){ EXPSI.tudoNormal(st); enxugar(); EXPSI.repintar(); render(); }
+$('allNormal').onclick = tudoNormal;
+$('clearAll').onclick = () => { EXPSI.limparTudo(st); st.compl = []; EXPSI.repintar(); render(); };
+$('copy').onclick = copy; $('fab').onclick = copy;
+/* Novo registro: dois cliques (sem janela de confirmação) */
+$('novoReg').onclick = function(){
+  const b = this;
+  if (!b._arm) { b._arm = true; b.textContent = 'Clique de novo para apagar'; b.classList.add('primary'); setTimeout(() => { b._arm = false; b.textContent = 'Novo registro'; b.classList.remove('primary'); }, 3000); return; }
+  b._arm = false; b.textContent = 'Novo registro'; b.classList.remove('primary');
+  ['tIdent','tDocs','tHist','tPront','tInstr','tConcl'].forEach(id => $(id).value = '');
+  docs.length = 0; docsPintar(); EXPSI.limparTudo(st); st.compl = []; EXPSI.repintar(); render(); window.scrollTo(0, 0); toast('Registro limpo');
+};
+$('verTop').textContent = VERSAO; $('verFoot').textContent = VERSAO;
 
 /* ==== SIASS-CORE BEGIN ==== (dono: siass-pericia; divisão do texto para o SIASS + bookmarklets) */
 /* ════════════════════════════════════════════════════════════════════════
@@ -802,10 +1091,559 @@ function siassRender(){
   box.addEventListener('click', e => { const i = e.target.dataset.scopy; if (i == null) return; const b = sBlocos()[+i]; if (b) navigator.clipboard.writeText(b.txt).then(() => { e.target.textContent = '✓ Copiado'; setTimeout(() => { e.target.textContent = 'Copiar'; }, 1400); }); });
 })();
 /* ==== SIASS-CORE END ==== */
+/* ==== SIASS-RESUMO BEGIN ==== (dono: siass-pericia; bookmarklet de leitura do periciado e do prontuário) */
+function SIASS_RESUMO(cfg){
+'use strict';
+cfg=cfg||{};
+var ID='siassResumoPainel';
+var old=document.getElementById(ID); if(old){old.remove();return;}
+function limpa(s){return (s||'').replace(/\s+/g,' ').trim();}
+function pd(s){var m=/(\d{2})\/(\d{2})\/(\d{4})/.exec(s||'');return m?Date.UTC(+m[3],+m[2]-1,+m[1])/864e5:null;}
+function fd(n){var d=new Date(n*864e5);return ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2)+'/'+d.getUTCFullYear();}
+function cidFmt(c){c=(c||'').toUpperCase();return c.length>3?c.slice(0,3)+'.'+c.slice(3):c;}
+function rotulo(nome,raiz){raiz=raiz||document;var tds=raiz.querySelectorAll('td,th,label,span,b');for(var i=0;i<tds.length;i++){var t=tds[i];if(t.children.length>1)continue;if(limpa(t.textContent).replace(/\s*\*$/,'')===nome){var n=t.nextElementSibling;if(n){var sel=n.querySelector('select');if(sel){var os=sel.querySelector('option[selected]');return os&&os.value?limpa(os.text):'';}var inp=n.querySelector('input[type=text]');var v=limpa(n.textContent);if(!v&&inp)v=limpa(inp.value);if(v)return v;}}}return '';}
+var html=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
 
-EXPSI.tudoNormal(st);
-EXPSI.montar(document.getElementById('sections'), st, render, { psiquico:true, fisico:true, compl:true, cabecalho:true });
+var UF='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+var SIG={};UF.concat('UFCI CEFET IFMG UFMG UFU UFJF UFV UFLA UFOP UFSJ UNIFAL UFTM UFVJM PRF PF INSS DNIT IBGE MEC AGU CGU SIASS SIAPE RFB EBSERH TRE TRT TRF MPF MPT DPU AGU IFNMG IFSULDEMINAS IFTM IFSEMG CNEN ANATEL ANVISA FUNASA FUNAI IBAMA ICMBIO INCRA MAPA MTE MS MF ABIN SPU CAPES CNPQ EAD TI RH DRH DGP CDP DIS DISAU SEGEP DAGE NTI DEPEX DPPG ENS'.split(' ')).concat((cfg.siglas||'').toUpperCase().split(/[\s,;]+/)).forEach(function(k){if(k)SIG[k]=1;});
+delete SIG.ENS;
+var DIC={BASICO:'básico',TECNOLOGICO:'tecnológico',TECNICO:'técnico',TECNICA:'técnica',CIENCIA:'ciência',CIENCIAS:'ciências',POLICIA:'polícia',RODOVIARIO:'rodoviário',RODOVIARIA:'rodoviária',NUCLEO:'núcleo',ACADEMICO:'acadêmico',ACADEMICA:'acadêmica',PEDAGOGICO:'pedagógico',PEDAGOGICA:'pedagógica',ELETRONICA:'eletrônica',ELETRICA:'elétrica',MECANICA:'mecânica',QUIMICA:'química',FISICA:'física',MATEMATICA:'matemática',INFORMATICA:'informática',LOGISTICA:'logística',LINGUISTICA:'linguística',HISTORIA:'história',PUBLICO:'público',PUBLICA:'pública',SERVICO:'serviço',SERVICOS:'serviços',ESPACO:'espaço',MEDICO:'médico',MEDICA:'médica',PSICOLOGO:'psicólogo',PSICOLOGA:'psicóloga',ODONTOLOGO:'odontólogo',CONTABIL:'contábil',ORCAMENTO:'orçamento',GRAFICA:'gráfica',ECONOMICO:'econômico',ECONOMIA:'economia',LABORATORIO:'laboratório',PATRIMONIO:'patrimônio',ALMOXARIFADO:'almoxarifado',VIGILANCIA:'vigilância',SAUDE:'saúde',LICENCA:'licença',PROPRIA:'própria',PROPRIO:'próprio',FAMILIA:'família',AGRONOMICA:'agronômica',AGRICOLA:'agrícola',INDUSTRIA:'indústria',INDUSTRIAL:'industrial',PROGRAMAS:'programas',MUSICA:'música',ARTISTICO:'artístico',CIENTIFICO:'científico',CIENTIFICA:'científica',TECNOLOGIA:'tecnologia',NIVEL:'nível',UTIL:'útil',AREA:'área',AREAS:'áreas',AGUA:'água',ORGAO:'órgão',ORGAOS:'órgãos',POS:'pós',PRO:'pró',GRADUACAO:'graduação',JOSE:'josé',ANTONIO:'antônio',ANTONIA:'antônia',ANDRE:'andré',LUCIA:'lúcia',MARCIA:'márcia',PATRICIA:'patrícia',CECILIA:'cecília',VINICIUS:'vinícius',LUCIO:'lúcio',FABIO:'fábio',FABIOLA:'fabíola',FLAVIA:'flávia',FLAVIO:'flávio',CLAUDIA:'cláudia',CLAUDIO:'cláudio',VITORIA:'vitória',INES:'inês',MONICA:'mônica',VERONICA:'verônica',ANGELA:'ângela',SERGIO:'sérgio',ROGERIO:'rogério',MARCIO:'márcio',JULIO:'júlio',JULIA:'júlia',CASSIO:'cássio',OTAVIO:'otávio',HELIO:'hélio',EMILIA:'emília',MOISES:'moisés',NATALIA:'natália',JESSICA:'jéssica',LETICIA:'letícia',VALERIA:'valéria',GLORIA:'glória',AMELIA:'amélia',ROMULO:'rômulo',TULIO:'túlio',LIVIA:'lívia',CINTIA:'cíntia',GONCALVES:'gonçalves',ARAUJO:'araújo',LOURENCO:'lourenço',CANDIDO:'cândido',CANDIDA:'cândida',BRAS:'brás',LAZARO:'lázaro',BARBARA:'bárbara',DEBORA:'débora',ERICA:'érica',ERICO:'érico',ESTER:'ester',TANIA:'tânia',SONIA:'sônia',VANIA:'vânia',MARILIA:'marília',ACACIO:'acácio',INACIO:'inácio',IGOR:'igor',HEITOR:'heitor',ANALIA:'anália',ROSANGELA:'rosângela',ANDREIA:'andréia',LIDIA:'lídia',NADIA:'nádia',DAMIAO:'damião',RENE:'renê',JOSUE:'josué',RAFAEL:'rafael',MICHEL:'michel',KAUA:'kauã',CAUA:'cauã',LUCAS:'lucas',NICOLAS:'nícolas',PIETRA:'pietra',LAIS:'laís',THAIS:'thaís',TAIS:'taís',ISAIAS:'isaías',ELIAS:'elias',MATIAS:'matias',TOBIAS:'tobias',ZACARIAS:'zacarias',BENTO:'bento',CONCEICAO:'conceição',MINISTERIO:'ministério',PECUARIA:'pecuária',AGENCIA:'agência',INSTITUICAO:'instituição',ADMINISTRACAO:'administração',SECRETARIO:'secretário',SECRETARIA:'secretaria',BIBLIOTECARIO:'bibliotecário',FARMACEUTICO:'farmacêutico',VETERINARIO:'veterinário',ODONTOLOGO:'odontólogo',JOAO:'joão',GRACAS:'graças',FALCAO:'falcão',GAVIAO:'gavião',ESTEVAO:'estevão',SEBASTIAO:'sebastião'};
+(cfg.dic||'').split(/\n/).forEach(function(l){var p=l.split('=');if(p.length===2&&p[0].trim())DIC[p[0].trim().toUpperCase()]=p[1].trim();});
+var MIN={DE:1,DA:1,DO:1,DAS:1,DOS:1,E:1,EM:1,NA:1,NO:1,NAS:1,NOS:1,PARA:1,A:1,O:1,AS:1,OS:1,COM:1,POR:1,AO:1,AOS:1,'À':1};
+function pal(w){var u=w.toUpperCase(),pont='';var mm=/^(.*?)([.,;:)]*)$/.exec(u);u=mm[1];pont=mm[2];
+ if(DIC[u]!=null){var d=DIC[u];if(pont&&d.slice(-1)==='.'&&pont.charAt(0)==='.')pont=pont.slice(1);return {t:d+pont,s:0};}
+ if(/[a-zà-ú]/.test(w))return {t:w,s:0};
+ if(SIG[u]||(/^[A-Z]{2,}$/.test(u)&&!/[AEIOU]/.test(u)))return {t:u+pont,s:1};
+ var l=u.toLowerCase();
+ l=l.replace(/coes$/,'ções').replace(/cao$/,'ção').replace(/soes$/,'sões').replace(/sao$/,'são').replace(/([^aeiou])ao$/,'$1ão').replace(/oes$/,'ões').replace(/([^aeiou])aes$/,'$1ães').replace(/encia(s?)$/,'ência$1').replace(/ancia(s?)$/,'ância$1').replace(/anca(s?)$/,'ança$1').replace(/ario(s?)$/,'ário$1').replace(/aria$/,function(x){return x;}).replace(/orio(s?)$/,'ório$1').replace(/ivel$/,'ível').replace(/avel$/,'ável').replace(/ivel$/,'ível');
+ return {t:l+pont,s:0};}
+function caixa(txt,modo){if(!txt)return '';txt=txt.trim().replace(/([.,])(?=[A-Za-zÀ-ú])/g,'$1 ');if(/\//.test(txt)&&!/\s/.test(txt))return txt;var partes=txt.split(/(\s+|-)/);var out=[],k=0;
+ partes.forEach(function(p){if(/^\s+$/.test(p)||p==='-'){out.push(p);return;}if(!p)return;var r=pal(p);var t=r.t;
+  if(!r.s&&modo==='titulo'&&!(k>0&&MIN[p.toUpperCase()]))t=t.charAt(0).toUpperCase()+t.slice(1);
+  out.push(t);k++;});
+ return out.join('').replace(/\.\./g,'.');}
+function fem(txt){var w=(txt||'').trim().split(/[\s.,]+/)[0]||'';w=w.toUpperCase().replace(/[^A-ZÀ-Ú]/g,'');if(/^(COORD|SUP|SUPERINT|DIV|SEC|SECRET|GER|DIR|ASSES|PROC|REIT|PRO|SUBSEC|SUPERV|UNIV|FUND|AG)$/.test(w))return true;if(/^(MINIST|DEPTO|DEP|DEPART|NUCL|SERV|LAB|INST|CENTR|SET)$/.test(w))return false;if(/^(DEPTO|DEPARTAMENTO|NUCLEO|NÚCLEO|SETOR|GABINETE|INSTITUTO|MINISTERIO|MINISTÉRIO|CENTRO|CAMPUS|LABORATORIO|LABORATÓRIO|PROGRAMA|SERVICO|SERVIÇO|COLEGIADO|CONSELHO|COMANDO|DISTRITO|POSTO|ESCRITORIO|ESCRITÓRIO|ALMOXARIFADO|ARQUIVO|PROTOCOLO|TRIBUNAL|BANCO|HOSPITAL|COLEGIO|COLÉGIO)$/.test(w))return false;return /(A|ADE|CAO|ÇÃO|SAO|SÃO|GEM|IE)$/.test(w);}
+var CAMPI={};(cfg.campi||'').split(/\n/).forEach(function(l){var p=l.split('=');if(p.length===2&&p[0].trim())CAMPI[p[0].trim().toUpperCase()]=p[1].trim();});
+var serv=document.getElementById('divDadosServPens')||document;
+var rs=serv!==document?serv:null;var idadeDe=function(v){return (/\((\d+) anos\)/.exec(v||'')||[])[1]||'';};
+var agend=rotulo('Agendamento para');var ehFam=/familiar/i.test(agend);var ehPen=/pension/i.test(agend);
+var per={idade:idadeDe(rotulo('Data de Nascimento')),sexo:rotulo('Sexo'),parentesco:rotulo('Grau de Parentesco')};
+var idade=idadeDe(rs?rotulo('Data de Nascimento',rs):'')||(ehFam?'':per.idade);
+var dados={idade:idade,sexo:(rs?rotulo('Sexo',rs):'')||(ehFam?'':per.sexo),cargo:rotulo('Cargo',serv),funcao:rotulo('Função',serv),orgao:rotulo('Órgão',serv).replace(/^\d*\s*-\s*/,''),lotacao:rotulo('Lotação de Exercício',serv).replace(/^\d+\s*-\s*/,''),modalidade:rotulo('Modalidade da Perícia'),tipo:(function(){var i=document.querySelector('input[name=descTipoPericia]');if(i&&limpa(i.value))return limpa(i.value);return rotulo('Tipo de Perícia');})(),data:(/^\d{2}\/\d{2}\/\d{4}/.exec(rotulo('Data'))||[''])[0]};
+var texto=document.body.innerText||'';
+var re=/(\d{2}\/\d{2}\/\d{4}) - (ATESTADO|PER[ÍI]CIA) ([\d.\/]+) - ([^\n\t]+)/g,hs=[],m;
+while((m=re.exec(texto))){hs.push({pos:m.index,fimCab:re.lastIndex,tipo:m[2].charAt(0)==='A'?'Atestado':'Perícia',num:m[3],sit:limpa(m[4])});}
+var vistos={},regs=[],ignor=[];
+hs.forEach(function(h,i){var ch=texto.slice(h.fimCab,i+1<hs.length?hs[i+1].pos:texto.length);
+ var g=function(r){return (r.exec(ch)||[])[1];};
+ var r={tipo:h.tipo,num:h.num,sit:h.sit,dias:+(g(/Dias de Afastamento\s+(\d+)/)||0),ini:pd(g(/In[íi]cio Afastamento\s+(\d{2}\/\d{2}\/\d{4})/)),fim:pd(g(/Fim Afastamento\s+(\d{2}\/\d{2}\/\d{4})/)),cid:(g(/CID(?: Principal)?\s+([A-Za-z]\d{2,3})/)||'').toUpperCase(),cidDesc:limpa(g(/CID(?: Principal)?\s+[A-Za-z]\d{2,3}\s*-\s*([^\n\t]+)/)),esp:limpa(g(/Esp[ée]cie\s+([^\n\t]+)/)),junta:/Junta/.test(ch)};
+ if(vistos[r.tipo+r.num])return; vistos[r.tipo+r.num]=1;
+ if(!/ATIVO|CONCLU/i.test(r.sit)||r.ini==null||r.fim==null){ignor.push(r);return;}
+ r.cat=/fam[íi]lia/i.test(r.esp)?'fam':(/tratamento/i.test(r.esp)?'lts':'out');
+ regs.push(r);});
+var painel=document.createElement('div');painel.id=ID;
+painel.style.cssText='position:fixed;top:12px;right:12px;width:460px;max-height:90vh;overflow:auto;z-index:2147483647;background:#fff;color:#222;border:2px solid #2b5797;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.3);font:13px/1.45 Arial,sans-serif;padding:12px 14px';
+var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:15px;color:#2b5797">Resumo do periciado</b><span><button type="button" data-a="copiar">Copiar resumo</button> <button type="button" data-a="fechar">✕</button></span></div>';
+h+='<div style="color:#666;font-size:11px;margin-bottom:8px">Só leitura: nada é gravado no SIASS nem enviado a outro site.</div>';
+var lin=[];if(dados.idade)lin.push(dados.idade+' anos');if(dados.sexo)lin.push(dados.sexo.toLowerCase());if(dados.cargo)lin.push(dados.cargo);if(dados.funcao)lin.push('função: '+dados.funcao);if(dados.orgao)lin.push('órgão: '+dados.orgao);if(dados.lotacao)lin.push('lotação: '+dados.lotacao);
+if(lin.length)h+='<p style="margin:4px 0"><b>'+(ehPen?'Pensionista':'Servidor')+':</b> '+html(lin.join(' · '))+'</p>';
+var parT='';if(ehFam){var pg=(per.parentesco||'familiar').toLowerCase();pg=pg.replace(/(\w+)o\(a\)/,function(x,r){return r+(/^fem/i.test(per.sexo)?'a':'o');}).replace(/\(a\)/,/^fem/i.test(per.sexo)?'a':'');pg=pg.replace(/^conjuge/,'cônjuge').replace(/^mae/,'mãe').replace(/^enteado/,'enteado').replace(/^companheiro\(a\)/,'companheiro');var nm=caixa(rotulo('Nome Periciado')||rotulo('Familiar'),'titulo');var dn=(/\d{2}\/\d{2}\/\d{4}/.exec(rotulo('Data de Nascimento'))||[''])[0];parT=pg+(nm?' '+nm:'')+(per.idade?', de '+per.idade+' anos':'')+(dn?' (DN: '+dn+')':'');h+='<p style="margin:4px 0"><b>Periciado (familiar):</b> '+html(parT)+(per.sexo?' · '+html(per.sexo.toLowerCase()):'')+'</p>';}
+if(dados.tipo||dados.modalidade)h+='<p style="margin:4px 0"><b>Perícia:</b> '+html([dados.tipo,dados.modalidade,dados.data].filter(Boolean).join(' · '))+'</p>';
+var resumo=[];
+var lot=dados.lotacao,campus='',suf='';var mc=/\s+-\s+([A-Z]{1,4})$/.exec(lot||'');if(mc){lot=lot.slice(0,mc.index);if(CAMPI[mc[1]])campus=CAMPI[mc[1]];else suf=' - '+mc[1];}
+var org=caixa(dados.orgao,'titulo');var lotT=caixa(lot,'titulo')+suf;var car=caixa(dados.cargo,'minusc');if(/^fem/i.test(dados.sexo)&&car){var car0=car;car=car.replace(/^(\S+)/,function(w){if(/^(tec|agente|assistente|analista|especialista|tecnologista|atendente|docente|intérprete|motorista|vigilante|economista|arquivista|nutricionista|dentista|fisioterapeuta|terapeuta|pediatra|psiquiatra)$/.test(w))return w;if(/or$/.test(w))return w+'a';if(/ário$/.test(w))return w.replace(/ário$/,'ária');if(/o$/.test(w))return w.replace(/o$/,'a');if(/ês$/.test(w))return w.replace(/ês$/,'esa');return w;});if(car!==car0)car=car.replace(/^(\S+ )(\S+?)(ivo|ico|ado|eiro)(?=\s|$)/,function(x,p,r,suf){return p+r+suf.slice(0,-1)+'a';}).replace(/^(\S+ \S+?)ário(?=\s|$)/,'$1ária');}
+var fr;if(ehPen){fr='Pensionista'+(dados.idade?' de '+dados.idade+' anos':'')+(org?', com pensão vinculada '+(fem(dados.orgao)?'à ':'ao ')+org:'')+'.';}else{fr=(/^fem/i.test(dados.sexo)?'Servidora':'Servidor')+(dados.idade?' de '+dados.idade+' anos':'');
+if(car)fr+=', '+car;if(org)fr+=(car?' ':', ')+(fem(dados.orgao)?'da ':'do ')+org+(campus?' campus '+campus:'');
+if(lotT)fr+=', lotação '+(fem(lot)?'na ':'no ')+lotT;fr+='.';}
+var tp=dados.tipo?caixa(dados.tipo,'minusc'):'';if(tp)fr+=' Comparece para perícia de '+tp.replace(/^per[ií]cia (de |para )?/i,'')+(parT?', referente '+(/(a|ãe)$/.test(parT.split(' ')[0])?'à ':'ao ')+parT:'')+'.';else if(parT)fr+=' Comparece para perícia referente '+(/(a|ãe)$/.test(parT.split(' ')[0])?'à ':'ao ')+parT+'.';
+if(lin.length||tp)resumo.push(fr);
+if(!regs.length){h+='<p style="margin:8px 0;color:#a00">Histórico de afastamentos não encontrado nesta tela. Abra o <b>Prontuário</b> do servidor e clique de novo.</p>';}
+else{
+ var dias=function(lista){var s={};lista.forEach(function(r){for(var d=r.ini;d<=r.fim;d++)s[d]=1;});return Object.keys(s).length;};
+ var porCap=function(lista){var g={};lista.forEach(function(r){var k=r.cid?r.cid.charAt(0):'?';(g[k]=g[k]||[]).push(r);});return Object.keys(g).sort().map(function(k){return {cap:k,dias:dias(g[k]),n:g[k].length};}).sort(function(a,b){return b.dias-a.dias;});};
+ var lts=regs.filter(function(r){return r.cat!=='fam';}),fam=regs.filter(function(r){return r.cat==='fam';});
+ var prim=regs.reduce(function(a,r){return Math.min(a,r.ini);},Infinity);
+ var caps=porCap(lts);
+ h+='<p style="margin:8px 0 2px"><b>Licenças para tratamento da própria saúde, todo o histórico</b> (desde '+fd(prim)+'): <b>'+dias(lts)+' dias</b> em '+lts.length+' registros</p>';
+ h+='<table style="border-collapse:collapse;width:100%;font-size:12px">'+caps.map(function(c){return '<tr><td style="padding:1px 6px;border-bottom:1px solid #eee">Capítulo <b>'+c.cap+'</b></td><td style="text-align:right;padding:1px 6px;border-bottom:1px solid #eee">'+c.dias+' dias</td><td style="color:#777;padding:1px 6px;border-bottom:1px solid #eee">'+c.n+' reg.</td></tr>';}).join('')+'</table>';
+ var outs=lts.filter(function(r){return r.cat==='out';});if(outs.length)h+='<div style="color:#777;font-size:11px">Inclui '+outs.length+' registro(s) de espécie "Outras".</div>';
+ if(fam.length)h+='<p style="margin:6px 0">Licença por doença em pessoa da família: '+dias(fam)+' dias em '+fam.length+' registros (fora da soma acima).</p>';
+ var ord=lts.slice().sort(function(a,b){return a.ini-b.ini;});
+ var cad=[],cur=null;ord.forEach(function(r){if(cur&&r.ini<=cur.fim+1){cur.regs.push(r);cur.fim=Math.max(cur.fim,r.fim);}else{cur={ini:r.ini,fim:r.fim,regs:[r]};cad.push(cur);}});
+ var at=cad[cad.length-1];var cidsAt={};at.regs.forEach(function(r){if(r.cid)cidsAt[cidFmt(r.cid)]=r.cidDesc;});
+ var capAt=(at.regs[at.regs.length-1].cid||'?').charAt(0);
+ h+='<p style="margin:8px 0 2px"><b>Período contínuo mais recente:</b> '+fd(at.ini)+' a '+fd(at.fim)+', <b>'+dias(at.regs)+' dias</b>, '+at.regs.length+' registro(s)'+(at.regs.some(function(r){return r.junta;})?', com junta':'')+'</p>';
+ h+='<div style="font-size:12px">CID: '+html(Object.keys(cidsAt).map(function(k){return k+(cidsAt[k]?' - '+cidsAt[k]:'');}).join('; '))+'</div>';
+ var ant=cad.slice(0,-1).filter(function(c){return c.regs.some(function(r){return (r.cid||'').charAt(0)===capAt;});});
+ h+='<p style="margin:8px 0 2px"><b>Episódios anteriores do capítulo '+capAt+':</b> '+(ant.length?'':'nenhum')+'</p>';
+ if(ant.length)h+='<ul style="margin:0;padding-left:18px;font-size:12px">'+ant.map(function(c){var rs=c.regs.filter(function(r){return (r.cid||'').charAt(0)===capAt;});return '<li>'+fd(c.ini)+' a '+fd(c.fim)+': '+dias(rs)+' dias ('+html(rs.map(function(r){return cidFmt(r.cid);}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', '))+')</li>';}).join('')+'</ul>';
+ h+='<details style="margin-top:8px"><summary style="cursor:pointer">Todos os registros ('+regs.length+')</summary><table style="border-collapse:collapse;width:100%;font-size:11px">'+ord.concat(fam).sort(function(a,b){return b.ini-a.ini;}).map(function(r){return '<tr><td>'+fd(r.ini)+'</td><td style="text-align:right">'+r.dias+'d</td><td>'+cidFmt(r.cid)+'</td><td>'+(r.cat==='fam'?'família':r.cat==='out'?'outras':'')+'</td><td>'+r.tipo+(r.junta?' (junta)':'')+'</td></tr>';}).join('')+'</table></details>';
+ if(ignor.length)h+='<div style="color:#777;font-size:11px;margin-top:4px">'+ignor.length+' registro(s) não contados (situação diferente de ativo/concluído ou sem datas).</div>';
+ resumo.push('Histórico no SIASS desde '+fd(prim)+': '+dias(lts)+' dias de licença para tratamento da própria saúde, sendo '+caps.map(function(c){return c.dias+' no capítulo '+c.cap;}).join(', ')+(fam.length?'; além de '+dias(fam)+' dias de licença por doença em pessoa da família':'')+'.');
+ resumo.push('Período contínuo mais recente de '+fd(at.ini)+' a '+fd(at.fim)+', com '+dias(at.regs)+' dias, CID '+Object.keys(cidsAt).join(', ')+'.');
+ resumo.push(ant.length?'Episódios anteriores no capítulo '+capAt+': '+ant.map(function(c){var rs=c.regs.filter(function(r){return (r.cid||'').charAt(0)===capAt;});return fd(c.ini)+' a '+fd(c.fim)+', '+dias(rs)+' dias';}).join('; ')+'.':'Sem episódios anteriores no capítulo '+capAt+'.');
+}
+var txt=resumo.join(' ');
+h+='<div style="margin-top:10px;padding:8px;background:#f4f7fb;border-radius:6px;font-size:12px"><b>Texto para a anamnese</b><br>'+html(txt)+'</div>';
+painel.innerHTML=h;document.body.appendChild(painel);
+painel.addEventListener('click',function(e){var a=e.target.getAttribute&&e.target.getAttribute('data-a');if(a==='fechar')painel.remove();if(a==='copiar'){var ok=function(){e.target.textContent='Copiado ✓';};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,function(){fb();});}else fb();function fb(){var t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok();}catch(x){}t.remove();}}});
+return {dados:dados,n:regs.length,ignor:ignor.length,txtLen:txt.length};
+}
+
+(function resumoInit(){
+  const K='siassPericiaResumoCfg';
+  const DEF={campi:'AX = Araxá', siglas:'', dic:''};
+  let cfg=DEF; try{ cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||'{}')); }catch(e){}
+  const ids={campi:'rCampi',siglas:'rSiglas',dic:'rDic'};
+  const gerar=()=>{ document.getElementById('rBm').href='javascript:'+encodeURIComponent('('+SIASS_RESUMO.toString()+')('+JSON.stringify(cfg)+');void 0'); };
+  Object.keys(ids).forEach(k=>{ const el=document.getElementById(ids[k]); el.value=cfg[k]||''; el.addEventListener('input',()=>{ cfg[k]=el.value; try{localStorage.setItem(K,JSON.stringify(cfg));}catch(e){} gerar(); document.getElementById('rAviso').style.display='inline'; }); });
+  gerar();
+})();
+/* ==== SIASS-RESUMO END ==== */
+
+/* Exame abre em branco (07/12): o perito marca ou usa "Tudo normal" */
+EXPSI.montar(document.getElementById('sections'), st, render, { psiquico:true, fisico:true, compl:true, cabecalho:true, compacto:true });
+/* Exame: seções já abertas para clicar; estado mental em bloco próprio, que pode ser recolhido (físico continua) ou excluído do texto */
+(function arrumarExame(){
+  const root = $('sections'), kids = [...root.children];
+  const n = EXPSI.SECTIONS.length, ini = 2;   // [0] barra paciente/atendimento, [1] barra do exame psíquico, depois as seções
+  root.querySelectorAll('.xp-sec').forEach(c => c.classList.remove('xp-collapsed'));
+  const bloco = document.createElement('div'); bloco.className = 'psibloco';
+  const cab = document.createElement('div'); cab.className = 'psicab';
+  cab.innerHTML = '<b>Exame do estado mental</b><span class="psisum"></span><button class="mini" type="button" data-a="rec">Recolher</button>';
+  const wrap = document.createElement('div'); wrap.className = 'psicorpo';
+  root.insertBefore(bloco, kids[ini - 1]); bloco.append(cab, wrap);
+  kids.slice(ini - 1, ini + n).forEach(k => wrap.appendChild(k));
+  const fisTit = document.createElement('div'); fisTit.className = 'psicab'; fisTit.innerHTML = '<b>Exame físico e complementares</b>';
+  root.insertBefore(fisTit, bloco.nextSibling);
+  /* exames complementares (mesmo sistema estruturado do Hub) → etapa Documentos apresentados */
+  const cards = root.querySelectorAll('.xp-sec'); const compl = cards[cards.length - 1];
+  if (compl && /complementares/i.test(compl.textContent.slice(0, 80))) { $('docExames').appendChild(compl); fisTit.innerHTML = '<b>Exame físico</b>'; }
+  /* botão do núcleo "Exame psíquico: tudo normal" → versão enxuta */
+  const bN = [...wrap.querySelectorAll('button')].find(b => /tudo normal/i.test(b.textContent));
+  if (bN) { const orig = bN.onclick; bN.onclick = ev => { orig && orig(ev); enxugar(); EXPSI.repintar(); render(); }; }
+  const cb = $('psiOn'); cb.checked = prefs.psi !== false;
+  let rec = !!prefs.psiRec;
+  const aplica = () => {
+    bloco.style.display = cb.checked ? '' : 'none';
+    wrap.style.display = rec ? 'none' : ''; cab.querySelector('[data-a=rec]').textContent = rec ? 'Abrir' : 'Recolher';
+    cab.querySelector('.psisum').textContent = rec ? (EXPSI.textoPsiquico(st, 'corrido') || '').slice(0, 220) : '';
+  };
+  cab.onclick = e => { if (e.target.closest('button') || rec) { rec = !rec; prefs.psiRec = rec; savePrefs(); aplica(); } };
+  cb.onchange = () => { prefs.psi = cb.checked; savePrefs(); aplica(); render(); };
+  window._psiAplica = aplica; aplica();
+})();
 render();
+/* ==== SIASS-INSTR BEGIN ==== (dono: siass-pericia; etapa 6: instrumentos estruturados)
+   Cada instrumento: bloco recolhível (<details>) que gera uma linha na prévia (window.instrTexto).
+   O estado fica só no DOM desta página: nada é salvo (nem localStorage).
+   Direitos: MEEM e MoCA têm copyright — aqui só se registram escores por domínio, total e pontos de corte;
+   o teste (itens, figuras, instruções) NÃO é reproduzido. */
+(function(){
+const box = document.getElementById('instrBox'); if (!box) return;
+const css = `
+#instrBox{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.ins{border:1px solid var(--line);border-radius:8px;background:#fbfbf9}
+.ins>summary{cursor:pointer;padding:7px 10px;display:flex;gap:8px;align-items:baseline;list-style:none}
+.ins>summary::-webkit-details-marker{display:none}
+.ins>summary::before{content:"▸";color:var(--mute);font-size:11px}
+.ins[open]>summary::before{content:"▾"}
+.ins>summary b{font-size:13px;font-weight:600;white-space:nowrap}
+.ins .insres{margin-left:auto;font-size:12px;color:var(--ok);font-weight:500;text-align:right}
+.ins .insres.alt{color:var(--alt)}
+.insb{padding:2px 10px 8px;display:flex;flex-direction:column;gap:6px}
+.insft{display:flex;gap:8px;align-items:center;padding:0 10px 8px}.insft .lbl{flex:1}
+.ins h4{margin:8px 0 2px;font-size:12.5px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.ins h4 .lbl{font-weight:400}
+.ins .dbadge{margin-left:auto;font-size:11.5px;font-weight:500;color:var(--mute)}
+.ins .dbadge.ind{color:var(--alt)}.ins .dbadge.nao{color:var(--ok)}
+.irow{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #efeee8;font-size:12.5px}
+.irow .it{flex:1;min-width:0}.irow .it small{display:block;color:var(--mute);font-size:11px}
+.irow .num{width:34px;flex:none}
+.iop{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;flex:none}
+.iop label{cursor:pointer;padding:2px 7px;font-size:11.5px;color:var(--mute);user-select:none;border-left:1px solid var(--line)}
+.iop label:first-child{border-left:0}
+.iop input{display:none}
+.iop label:has(input:checked){background:var(--ink);color:#fff}
+.iop.im label:has(input[value=R]:checked){background:var(--okbg);color:var(--ok)}
+.iop.im label:has(input[value=P]:checked){background:#fdf3e1;color:#a36a00}
+.iop.im label:has(input[value=N]:checked){background:var(--altbg);color:var(--alt)}
+.iop.im label:has(input[value=X]:checked){background:#eceee9;color:var(--ink)}
+.iop.if label:has(input[value="25"]:checked){background:var(--altbg);color:var(--alt)}
+.iop.if label:has(input[value="50"]:checked){background:#fdf3e1;color:#a36a00}
+.iop.if label:has(input[value="75"]:checked){background:#eef5f3;color:var(--ok)}
+.iop.if label:has(input[value="100"]:checked){background:var(--okbg);color:var(--ok)}
+.ins select,.ins input[type=text],.ins input[type=number]{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:#fff;min-width:0}
+.ins input[type=number]{width:56px}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:4px 12px}
+.igrid label{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.igrid label span{flex:1}
+.igrid label i{font-style:normal;color:var(--mute);font-size:11.5px;width:22px}
+.iline{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px}
+.iline label{display:inline-flex;gap:5px;align-items:center}
+.inote{font-size:11.5px;color:var(--mute);line-height:1.4}
+.ifq .irow .it{font-size:12px}
+@media(max-width:960px){.irow{flex-wrap:wrap}.irow .it{flex:1 1 100%}}
+`;
+const sty = document.createElement('style'); sty.textContent = css; document.head.appendChild(sty);
+const n1 = x => (Math.round(x * 10) / 10).toLocaleString('pt-BR');
+const pct = x => Math.round(x * 100) + '%';
+const q = (el, s) => el.querySelector(s), qa = (el, s) => [...el.querySelectorAll(s)];
+const rv = (el, name) => { const i = el.querySelector('input[name="' + name + '"]:checked'); return i ? i.value : null; };
+const nv = (el, k) => { const i = el.querySelector('[data-k="' + k + '"]'); if (!i || i.value === '') return null; const v = parseFloat(String(i.value).replace(',', '.')); return isNaN(v) ? null : v; };
+const tv = (el, k) => { const i = el.querySelector('[data-k="' + k + '"]'); return i ? (i.value || '').trim() : ''; };
+const radios = (name, opts, cls) => '<span class="iop ' + (cls || '') + '">' + opts.map(o => '<label title="' + (o[2] || o[1]) + '"><input type="radio" name="' + name + '" value="' + o[0] + '">' + o[1] + '</label>').join('') + '</span>';
+const numIn = (k, max, step) => '<input type="number" data-k="' + k + '" min="0" max="' + max + '" step="' + (step || 1) + '" inputmode="decimal">';
+
+/* ───────── 1. Idade mental (auxílio pré-escolar) ─────────
+   Portado do "Roteiro de Avaliação de Idade Mental – Perícia (DI/TEA)" do Dr. Gustavo (20_Ferramentas-Clinicas/Avaliação de Idade Mental em Perícia).
+   Regra: domínio compatível com idade mental ≤ 6 anos quando ≥ 50% dos itens avaliados são indicativos (N = 1; P = 0,5)
+   e ≥ 60% dos itens foram avaliados. Conclusão favorável: ≥ 2 domínios compatíveis, um deles Prático ou Social-comunicativo. */
+const IM_D = [
+  {id:'conc', nome:'Conceitual / cognitivo', curto:'conceitual', itens:[
+    ['Conta objetos até 10 com correspondência termo a termo','Ex.: conta 10 blocos apontando um a um e diz o total.'],
+    ['Nomeia pelo menos 4 cores básicas',''],
+    ['Compara quantidades e tamanhos (mais/menos, maior/menor)','Com objetos concretos.'],
+    ['Reconhece e escreve ou copia o próprio nome',''],
+    ['Reconhece a maioria das letras do alfabeto',''],
+    ['Tem noção de tempo: ontem/hoje/amanhã, manhã/tarde/noite',''],
+    ['Copia quadrado e triângulo reconhecíveis','Peça a cópia no exame.'],
+    ['Desenha figura humana com 6 ou mais partes','Cabeça, olhos, boca, tronco, braços, pernas...'],
+    ['Agrupa objetos por categoria (animais, alimentos, roupas)',''],
+    ['Sabe que dinheiro serve para comprar e reconhece cédulas/moedas','Não exige cálculo de troco.']
+  ]},
+  {id:'ling', nome:'Linguagem (estrutural)', curto:'linguagem', itens:[
+    ['Usa frases completas de 5 ou mais palavras, gramaticalmente organizadas','Também vale em resposta a perguntas, sem iniciativa espontânea.'],
+    ['Compreende e executa uma ordem de 3 etapas','Ex.: "pegue a caneta, feche a porta e sente-se".'],
+    ['Responde a perguntas "o quê / onde / por quê" de forma pertinente','Pertinência do conteúdo, não fluência social.'],
+    ['Informa nome completo e idade',''],
+    ['Define palavras concretas pelo uso','Ex.: "o que é uma colher?" → "de comer".'],
+    ['Relata um fato concreto recente com sequência compreensível','Pode ser curto e pouco elaborado. Avalie sequência e inteligibilidade.']
+  ]},
+  {id:'prat', nome:'Prático / autonomia', curto:'prático', itens:[
+    ['Alimenta-se sozinho com talheres',''],
+    ['Veste-se sozinho (pode precisar de ajuda com cadarço e botões pequenos)',''],
+    ['Usa o banheiro com independência, incluindo a higiene',''],
+    ['Escova os dentes e lava as mãos com supervisão mínima',''],
+    ['Reconhece perigos comuns (rua, fogo, objetos cortantes) e os evita',''],
+    ['Faz tarefas domésticas simples sob comando (guardar objetos, pôr a mesa)',''],
+    ['Permanece em atividade estruturada por 15 minutos ou mais com supervisão habitual','Ex.: atividade escolar ou terapêutica.']
+  ]},
+  {id:'soc', nome:'Social-comunicativo e regulação', curto:'social-comunicativo', itens:[
+    ['Usa contato visual, gestos e expressão facial para regular a interação','Típico desde os 2–3 anos.'],
+    ['Inicia interação ou conversa de forma espontânea com conhecidos','Típico aos 3–4 anos.'],
+    ['Mantém troca conversacional de pelo menos 3 turnos sobre o mesmo tema','Típico aos 4–5 anos.'],
+    ['Compartilha interesse (mostra, aponta, comenta com o outro)','Atenção compartilhada, típica desde os 2 anos.'],
+    ['Participa de brincadeira cooperativa ou simbólica com pares, respeitando turnos e regras simples','Típico aos 4–5 anos.'],
+    ['Nomeia emoções básicas em si e nos outros (alegria, tristeza, raiva, medo) a partir de situações','Típico aos 4–5 anos.'],
+    ['Tolera frustrações e pequenas mudanças de rotina com regulação esperada para 6 anos','Sem crises desproporcionais e sem necessidade de contenção ou mediação contínua.']
+  ]}
+];
+const IM_OPTS = [['R','Realiza'],['P','Parcial','Parcial / com ajuda (vale 0,5)'],['N','Não realiza'],['X','N/A','Não avaliado (fora do cálculo)']];
+const IM = {
+  id:'im', nome:'Idade mental', uso:'auxílio pré-escolar · DI (F70–F79) e TEA (F84)',
+  nota:'Roteiro de marcos do desenvolvimento até 6 anos: apoio ao julgamento pericial, não é teste padronizado. Fonte: Obs = observado, Rel = relatado, Doc = documento.',
+  html(){
+    return '<div class="inote">Marque o desempenho atual. <b>Realiza</b> → não indicativo · <b>Parcial</b> → 0,5 · <b>Não realiza</b> → indicativo de idade mental ≤ 6 anos · <b>N/A</b> → fora do cálculo. Limitação motora ou sensorial isolada: N/A no item afetado.</div>'
+      + IM_D.map(d => '<h4>' + d.nome + '<span class="dbadge" data-b="' + d.id + '">—</span></h4>'
+        + d.itens.map((it, i) => '<div class="irow"><span class="it">' + it[0] + (it[1] ? '<small>' + it[1] + '</small>' : '') + '</span>'
+          + radios('im_' + d.id + '_' + i, IM_OPTS, 'im')
+          + '<select data-src="' + d.id + '_' + i + '"><option value="">fonte</option><option>Obs</option><option>Rel</option><option>Doc</option></select></div>').join('')).join('')
+      + '<div class="iline" style="margin-top:6px"><label>Reavaliação em <input type="text" data-k="reav" placeholder="dd/mm/aaaa" style="width:100px" inputmode="numeric"></label>'
+      + '<label><input type="checkbox" data-k="legal" checked> citar base legal</label></div>';
+  },
+  calc(el){
+    const res = {};
+    IM_D.forEach(d => {
+      let soma = 0, aval = 0, obs = 0;
+      d.itens.forEach((_, i) => { const v = rv(el, 'im_' + d.id + '_' + i); if (!v || v === 'X') return; aval++; if (v === 'N') soma += 1; else if (v === 'P') soma += .5;
+        const s = q(el, '[data-src="' + d.id + '_' + i + '"]'); if (s && s.value === 'Obs') obs++; });
+      const tot = d.itens.length, p = aval ? soma / aval : 0, suf = aval / tot >= 0.6;
+      res[d.id] = { soma, aval, tot, p, suf, obs, comp: suf && p >= 0.5 };
+    });
+    const ks = IM_D.map(d => d.id), nSuf = ks.filter(k => res[k].suf).length, nComp = ks.filter(k => res[k].comp).length;
+    const marcados = ks.reduce((a, k) => a + res[k].aval, 0) + qa(el, 'input[value=X]:checked').length;
+    let status = 'inc';
+    if (nSuf >= 2 && (res.prat.suf || res.soc.suf)) status = (nComp >= 2 && (res.prat.comp || res.soc.comp)) ? 'ind' : 'nao';
+    return { res, status, marcados };
+  },
+  pintar(el){
+    const { res } = this.calc(el);
+    IM_D.forEach(d => { const r = res[d.id], b = q(el, '[data-b="' + d.id + '"]'); b.className = 'dbadge';
+      if (!r.aval) b.textContent = '—';
+      else if (!r.suf) b.textContent = 'avaliação insuficiente (' + r.aval + '/' + r.tot + ')';
+      else { b.textContent = pct(r.p) + ' indicativo · ' + (r.comp ? 'compatível' : 'não compatível'); b.classList.add(r.comp ? 'ind' : 'nao'); } });
+  },
+  resumo(el){ const { status, marcados } = this.calc(el); if (!marcados) return ''; return status === 'ind' ? 'compatível com IM ≤ 6 anos' : status === 'nao' ? 'não compatível' : 'avaliação insuficiente'; },
+  alerta(el){ return this.calc(el).status === 'ind'; },
+  texto(el){
+    const { res, status, marcados } = this.calc(el); if (!marcados) return '';
+    const p = id => res[id].suf ? pct(res[id].p) : 'avaliação insuficiente';
+    const aval = IM_D.reduce((a, d) => a + res[d.id].aval, 0), obs = IM_D.reduce((a, d) => a + res[d.id].obs, 0);
+    let s = 'Roteiro estruturado de marcos do desenvolvimento até 6 anos (avaliação de idade mental): itens indicativos — '
+      + IM_D.map(d => d.curto + ' ' + p(d.id)).join(', ') + ' (' + aval + ' itens avaliados' + (obs ? ', ' + obs + ' observados no exame' : '') + ').';
+    if (status === 'ind') s += ' Apresenta comprometimento desenvolvimental que sugere que sua idade mental seja igual ou inferior a seis anos.' + (tv(el, 'reav') ? ' Deverá retornar para reavaliação em ' + tv(el, 'reav') + '.' : '');
+    else if (status === 'nao') s += ' Não apresenta comprometimento desenvolvimental que sugira idade mental igual ou inferior a seis anos.';
+    else s += ' Avaliação ainda insuficiente para conclusão (completar ao menos 60% dos itens de 2 domínios, incluindo prático ou social-comunicativo).';
+    if (status !== 'inc' && q(el, '[data-k=legal]').checked) s += ' Base legal: art. 4º, § 2º, do Decreto nº 977/1993.';
+    return s;
+  },
+  bind(el){ const r = q(el, '[data-k=reav]'); if (r) r.addEventListener('input', () => { if (typeof mascData === 'function') mascarar(r, mascData); }); }
+};
+
+/* ───────── 2. IF-BrA (INSS / LC 142) — Matriz de 41 atividades + modelo fuzzy ─────────
+   Fonte: manual do Índice de Funcionalidade Brasileiro (IF-BrA), cópia local em siass-pericia/Ferramentas/documentacao.pdf.
+   100 independente · 75 adaptada/modificada · 50 com auxílio de terceiros (inclui preparo e supervisão) · 25 não realiza/dependência total.
+   Fuzzy (Quadro 2): por tipo de impedimento, 2 domínios principais; se houver questão emblemática, ou falta de auxílio de terceiros,
+   ou alguma atividade 25/50 nesses domínios, ou 75 em todas as atividades de um deles, cada um dos 2 domínios cai para a menor nota dada nele.
+   Faixas (soma médico + serviço social, máx. 8.200): grave ≤ 5.739 · moderada 5.740–6.354 · leve 6.355–7.584 · insuficiente ≥ 7.585.
+   Só a parte médica (máx. 4.100): faixas pela metade, como INDICATIVO (pedido do Dr. Gustavo, 07/12/2026). */
+const IF_D = [
+  ['1','Sensorial','sensorial',[['1.1','Observar (enxergar, reconhecer e interpretar o que enxerga)'],['1.2','Ouvir (perceber, discriminar, reconhecer e interpretar sons)']]],
+  ['2','Comunicação','comunicação',[['2.1','Comunicar-se: recepção de mensagens'],['2.2','Comunicar-se: produção de mensagens'],['2.3','Conversar'],['2.4','Discutir'],['2.5','Utilização de dispositivos de comunicação à distância']]],
+  ['3','Mobilidade','mobilidade',[['3.1','Mudar e manter a posição do corpo'],['3.2','Alcançar, transportar e mover objetos'],['3.3','Movimentos finos da mão'],['3.4','Deslocar-se dentro de casa'],['3.5','Deslocar-se dentro de edifícios que não a própria casa'],['3.6','Deslocar-se fora de sua casa e de outros edifícios'],['3.7','Utilizar transporte coletivo'],['3.8','Utilizar transporte individual como passageiro']]],
+  ['4','Cuidados pessoais','cuidados pessoais',[['4.1','Lavar-se'],['4.2','Cuidar de partes do corpo'],['4.3','Regulação da micção'],['4.4','Regulação da defecação'],['4.5','Vestir-se'],['4.6','Comer'],['4.7','Beber'],['4.8','Capacidade de identificar agravos à saúde']]],
+  ['5','Vida doméstica','vida doméstica',[['5.1','Preparar refeições tipo lanches'],['5.2','Cozinhar'],['5.3','Realizar tarefas domésticas'],['5.4','Manutenção e uso apropriado de objetos pessoais e utensílios da casa'],['5.5','Cuidar dos outros']]],
+  ['6','Educação, trabalho e vida econômica','educação, trabalho e vida econômica',[['6.1','Educação'],['6.2','Qualificação profissional'],['6.3','Trabalho remunerado'],['6.4','Fazer compras e contratar serviços'],['6.5','Administração de recursos econômicos pessoais']]],
+  ['7','Socialização e vida comunitária','socialização e vida comunitária',[['7.1','Regular o comportamento nas interações'],['7.2','Interagir de acordo com as regras sociais'],['7.3','Relacionamentos com estranhos'],['7.4','Relacionamentos familiares e com pessoas familiares'],['7.5','Relacionamentos íntimos'],['7.6','Socialização'],['7.7','Fazer as próprias escolhas'],['7.8','Vida política e cidadania']]]
+];
+const IF_OPTS = [['25','25','Não realiza / totalmente dependente de terceiros'],['50','50','Realiza com auxílio de terceiros (inclui preparo e supervisão)'],['75','75','Realiza de forma adaptada, modificada ou mais lentamente, sem terceiros'],['100','100','Realiza de forma independente, sem adaptação']];
+const IF_FUZZY = {
+  aud:{ nome:'auditiva', doms:['2','7'], emb:'A surdez ocorreu antes dos 6 anos' },
+  int:{ nome:'intelectual, cognitiva e/ou mental', doms:['5','7'], emb:'Não pode ficar sozinho em segurança' },
+  mot:{ nome:'motora', doms:['3','4'], emb:'Desloca-se exclusivamente em cadeira de rodas' },
+  vis:{ nome:'visual', doms:['3','5'], emb:'A pessoa já não enxergava ao nascer' }
+};
+const IF_FAIXAS = [[5739,'deficiência grave'],[6354,'deficiência moderada'],[7584,'deficiência leve'],[Infinity,'pontuação insuficiente para deficiência']];
+const faixa = (pts, fator) => { const i = IF_FAIXAS.findIndex(f => pts * fator <= f[0]); const lo = i ? IF_FAIXAS[i - 1][0] + 1 : null, hi = IF_FAIXAS[i][0];
+  const fl = x => Math.floor(x / fator).toLocaleString('pt-BR'), ce = x => Math.ceil(x / fator).toLocaleString('pt-BR');
+  return { nome: IF_FAIXAS[i][1], txt: lo == null ? '≤ ' + fl(hi) : hi === Infinity ? '≥ ' + ce(lo) : ce(lo) + '–' + fl(hi) }; };
+const IFBR = {
+  id:'ifbr', nome:'IF-BrA', uso:'deficiência · LC 142 (matriz do INSS, 41 atividades, modelo fuzzy)',
+  nota:'Pontue o desempenho habitual (não a capacidade); se variar, a nota mais baixa. Sem informação confiável após esgotar a investigação: 100.',
+  html(){
+    return '<div class="iline"><label>Impedimento principal <select data-k="imp"><option value="">—</option>' + Object.keys(IF_FUZZY).map(k => '<option value="' + k + '">' + IF_FUZZY[k].nome + '</option>').join('') + '</select></label>'
+      + '<label data-embl style="display:none"><input type="checkbox" data-k="emb"> <span></span></label>'
+      + '<label><input type="checkbox" data-k="semaux"> não dispõe do auxílio de terceiros sempre que necessário</label></div>'
+      + '<div class="inote">25 = não realiza / dependência total · 50 = com auxílio de terceiros · 75 = adaptada ou modificada · 100 = independente. Domínios do fuzzy ficam marcados com ◆.</div>'
+      + '<div class="ifq">' + IF_D.map(d => '<h4>' + d[0] + '. ' + d[1] + ' <span class="lbl" data-fz="' + d[0] + '"></span><span class="dbadge" data-b="' + d[0] + '">—</span></h4>'
+        + d[3].map(a => '<div class="irow"><span class="it">' + a[0] + ' ' + a[1] + '</span>' + radios('if_' + a[0], IF_OPTS, 'if') + '</div>').join('')).join('') + '</div>'
+      + '<div class="iline" style="margin-top:6px"><button class="mini" type="button" data-todos="100">Marcar 100 nas que faltam</button>'
+      + '<label>Pontuação do serviço social (se já houver) <input type="number" data-k="social" min="1025" max="4100" step="25" style="width:72px"></label></div>';
+  },
+  calc(el){
+    const notas = {}; IF_D.forEach(d => d[3].forEach(a => { const v = rv(el, 'if_' + a[0]); if (v) notas[a[0]] = +v; }));
+    const n = Object.keys(notas).length, nTot = IF_D.reduce((a, d) => a + d[3].length, 0);
+    const imp = tv(el, 'imp'), fz = IF_FUZZY[imp], emb = q(el, '[data-k=emb]').checked, semAux = q(el, '[data-k=semaux]').checked;
+    const ajust = Object.assign({}, notas), motivos = [];
+    let fuzzy = false;
+    if (fz) {
+      const doms = IF_D.filter(d => fz.doms.indexOf(d[0]) >= 0);
+      const vals = d => d[3].map(a => notas[a[0]]).filter(v => v != null);
+      if (emb) motivos.push('questão emblemática (' + fz.emb.toLowerCase() + ')');
+      if (semAux) motivos.push('sem auxílio de terceiros disponível');
+      if (doms.some(d => vals(d).some(v => v <= 50))) motivos.push('atividade com 25 ou 50 em ' + doms.map(d => d[2]).join(' ou '));
+      if (doms.some(d => vals(d).length === d[3].length && vals(d).every(v => v === 75))) motivos.push('75 em todas as atividades de um domínio principal');
+      if (motivos.length) { fuzzy = true; doms.forEach(d => { const vs = vals(d); if (!vs.length) return; const m = Math.min.apply(null, vs); d[3].forEach(a => { if (ajust[a[0]] != null) ajust[a[0]] = m; }); }); }
+    }
+    const soma = o => Object.keys(o).reduce((s, k) => s + o[k], 0);
+    const dom = IF_D.map(d => { const ks = d[3].map(a => a[0]).filter(k => notas[k] != null); return { d, k: ks.length, s: ks.reduce((s, k) => s + ajust[k], 0), s0: ks.reduce((s, k) => s + notas[k], 0) }; });
+    const baixas = IF_D.reduce((acc, d) => acc.concat(d[3].filter(a => notas[a[0]] != null && notas[a[0]] <= 50).map(a => a[0] + ' ' + a[1].split(' (')[0].toLowerCase() + ' (' + notas[a[0]] + ')')), []);
+    const tot = soma(ajust), tot0 = soma(notas), social = nv(el, 'social'), completo = n === nTot;
+    return { notas, n, nTot, fz, fuzzy, motivos, dom, baixas, tot, tot0, social, completo,
+      ind: completo ? faixa(tot, 2) : null, conj: completo && social != null ? faixa(tot + social, 1) : null };
+  },
+  pintar(el){
+    const c = this.calc(el), lab = q(el, '[data-embl]');
+    lab.style.display = c.fz ? '' : 'none'; if (c.fz) q(lab, 'span').textContent = c.fz.emb;
+    IF_D.forEach(d => { const z = q(el, '[data-fz="' + d[0] + '"]'); z.textContent = c.fz && c.fz.doms.indexOf(d[0]) >= 0 ? '◆ fuzzy' : ''; });
+    c.dom.forEach(x => { const b = q(el, '[data-b="' + x.d[0] + '"]'); b.textContent = x.k ? x.s + ' / ' + (x.k * 100) + (x.s !== x.s0 ? ' (antes ' + x.s0 + ')' : '') + (x.k < x.d[3].length ? ' · ' + x.k + ' de ' + x.d[3].length : '') : '—'; });
+  },
+  resumo(el){ const c = this.calc(el); if (!c.n) return ''; return c.tot.toLocaleString('pt-BR') + ' pts' + (c.fuzzy ? ' (fuzzy)' : '') + ' · ' + (c.conj ? c.conj.nome + ' (conjunta)' : c.ind ? 'indicativo: ' + c.ind.nome : c.n + '/' + c.nTot + ' atividades'); },
+  alerta(el){ const c = this.calc(el); const f = c.conj || c.ind; return f ? !/insuficiente/.test(f.nome) : c.baixas.length > 0; },
+  texto(el){
+    const c = this.calc(el); if (!c.n) return '';
+    let s = 'IF-BrA (Índice de Funcionalidade Brasileiro, LC 142/2013), aplicação médico-pericial' + (c.fz ? ', deficiência ' + c.fz.nome : '') + ': '
+      + c.tot.toLocaleString('pt-BR') + ' pontos em ' + c.n + (c.completo ? ' atividades (máximo 4.100)' : ' de ' + c.nTot + ' atividades avaliadas');
+    if (c.fuzzy) s += ', após o modelo fuzzy (' + c.tot0.toLocaleString('pt-BR') + ' antes; acionado por ' + listaE(c.motivos) + ')';
+    s += '. Por domínio: ' + c.dom.filter(x => x.k).map(x => x.d[2] + ' ' + x.s + '/' + (x.k * 100)).join('; ') + '.';
+    s += c.baixas.length ? ' Atividades com auxílio de terceiros (50) ou não realizadas (25): ' + c.baixas.join('; ') + '.' : ' Sem atividades com auxílio de terceiros ou não realizadas.';
+    if (c.conj) s += ' Pontuação conjunta com o serviço social (' + c.social.toLocaleString('pt-BR') + '): ' + (c.tot + c.social).toLocaleString('pt-BR') + ' pontos, faixa de ' + c.conj.nome + ' (' + c.conj.txt + ').';
+    else if (c.ind) s += ' Indicativo pela parte médica, com as faixas do instrumento pela metade: ' + c.ind.nome + ' (' + c.ind.txt + ' de 4.100). A classificação final depende da soma com a pontuação do profissional não médico (serviço social).';
+    else s += ' Classificação pendente: avaliar as 41 atividades.';
+    return s;
+  },
+  bind(el){ q(el, '[data-todos]').onclick = () => { IF_D.forEach(d => d[3].forEach(a => { if (!rv(el, 'if_' + a[0])) { const i = q(el, 'input[name="if_' + a[0] + '"][value="100"]'); if (i) i.checked = true; } })); atual(); }; }
+};
+const listaE = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0];
+
+/* ───────── 3. MEEM — só escores por domínio (sem reproduzir o teste) ─────────
+   Referências por escolaridade: Brucki et al., Arq Neuropsiquiatr 2003 (medianas) · Bertolucci et al., Arq Neuropsiquiatr 1994 (pontos de corte). */
+const MEEM_D = [['ot','Orientação temporal','orientação temporal',5],['oe','Orientação espacial','orientação espacial',5],['reg','Memória imediata (registro)','memória imediata',3],['at','Atenção e cálculo','atenção e cálculo',5],['ev','Evocação','evocação',3],['lin','Linguagem','linguagem',8],['pc','Praxia construtiva','praxia construtiva',1]];
+const ESC = [['an','analfabeto'],['1a4','1 a 4 anos'],['5a8','5 a 8 anos'],['9a11','9 a 11 anos'],['12','12 anos ou mais']];
+const MEEM_REF = {
+  brucki:{ nome:'Brucki et al., 2003', tipo:'mediana', v:{ an:20, '1a4':25, '5a8':26.5, '9a11':28, '12':29 } },
+  bert:{ nome:'Bertolucci et al., 1994', tipo:'ponto de corte', v:{ an:13, '1a4':18, '5a8':18, '9a11':26, '12':26 } }
+};
+const escSel = () => '<label>Escolaridade <select data-k="esc"><option value="">—</option>' + ESC.map(e => '<option value="' + e[0] + '">' + e[1] + '</option>').join('') + '</select></label>';
+const somaDom = (el, D) => { let s = 0, k = 0; const p = []; D.forEach(d => { const v = nv(el, d[0]); if (v == null) return; s += Math.min(v, d[3]); k++; p.push(d[2] + ' ' + n1(Math.min(v, d[3])) + '/' + d[3]); }); return { s, k, p, completo: k === D.length }; };
+const MEEM = {
+  id:'meem', nome:'MEEM', uso:'Miniexame do Estado Mental · rastreio cognitivo',
+  nota:'Só o registro dos escores aplicados com o formulário próprio; o teste não é reproduzido aqui (direitos autorais).',
+  html(){
+    return '<div class="igrid">' + MEEM_D.map(d => '<label><span>' + d[1] + '</span>' + numIn(d[0], d[3]) + '<i>/' + d[3] + '</i></label>').join('') + '</div>'
+      + '<div class="iline">' + escSel() + '<label>Referência <select data-k="ref"><option value="brucki">Brucki 2003 (medianas)</option><option value="bert">Bertolucci 1994 (corte)</option></select></label></div>'
+      + '<div class="inote">Brucki 2003, medianas: analfabeto 20 · 1–4 anos 25 · 5–8 anos 26,5 · 9–11 anos 28 · ≥ 12 anos 29. Bertolucci 1994, pontos de corte: analfabeto 13 · 1–8 anos 18 · > 8 anos 26.</div>';
+  },
+  calc(el){ const r = somaDom(el, MEEM_D), esc = tv(el, 'esc'), ref = MEEM_REF[tv(el, 'ref') || 'brucki']; return Object.assign(r, { esc, ref, corte: esc ? ref.v[esc] : null }); },
+  pintar(){},
+  resumo(el){ const c = this.calc(el); if (!c.k) return ''; return n1(c.s) + '/30' + (c.completo ? '' : ' (parcial)') + (c.corte != null && c.completo ? (c.s < c.corte ? ' · abaixo da referência' : ' · na referência') : ''); },
+  alerta(el){ const c = this.calc(el); return c.completo && c.corte != null && c.s < c.corte; },
+  texto(el){
+    const c = this.calc(el); if (!c.k) return '';
+    let s = 'Miniexame do Estado Mental (MEEM): ' + n1(c.s) + '/30' + (c.completo ? '' : ' (escore parcial, ' + c.k + ' de 7 domínios)') + ' (' + c.p.join(', ') + ')';
+    if (c.esc) s += '; escolaridade: ' + ESC.find(e => e[0] === c.esc)[1];
+    s += '.';
+    if (c.completo && c.corte != null) s += ' ' + (c.s < c.corte ? 'Abaixo d' : 'Igual ou acima d') + (c.ref.tipo === 'mediana' ? 'a mediana esperada' : 'o ponto de corte') + ' para a escolaridade (' + n1(c.corte) + '; ' + c.ref.nome + ').';
+    return s;
+  },
+  bind(){}
+};
+
+/* ───────── 4. MoCA — só escores por domínio (sem reproduzir o teste) ───────── */
+const MOCA_D = [['vis','Visuoespacial / executiva','visuoespacial/executiva',5],['nom','Nomeação','nomeação',3],['at','Atenção','atenção',6],['lin','Linguagem','linguagem',3],['abs','Abstração','abstração',2],['ev','Evocação tardia','evocação tardia',5],['or','Orientação','orientação',6]];
+const MOCA = {
+  id:'moca', nome:'MoCA', uso:'Montreal Cognitive Assessment · rastreio cognitivo',
+  nota:'Só o registro dos escores. O MoCA é protegido por direitos autorais e seu uso exige treinamento/certificação do detentor; o teste não é reproduzido aqui.',
+  html(){
+    return '<div class="igrid">' + MOCA_D.map(d => '<label><span>' + d[1] + '</span>' + numIn(d[0], d[3]) + '<i>/' + d[3] + '</i></label>').join('') + '</div>'
+      + '<div class="iline"><label><input type="checkbox" data-k="esc12"> escolaridade ≤ 12 anos (+1 ponto, se total &lt; 30)</label>'
+      + '<label>Ponto de corte <input type="number" data-k="corte" value="26" min="0" max="30" style="width:52px"></label>'
+      + '<label>Versão <input type="text" data-k="ver" placeholder="ex.: 8.1" style="width:70px"></label></div>'
+      + '<div class="inote">Corte original ≥ 26 = normal (Nasreddine et al., 2005). Estudos brasileiros propõem cortes menores na baixa escolaridade: ajuste o campo e cite a referência na conclusão se o fizer.</div>';
+  },
+  calc(el){ const r = somaDom(el, MOCA_D), adj = q(el, '[data-k=esc12]').checked && r.s < 30 ? 1 : 0, corte = nv(el, 'corte'); return Object.assign(r, { adj, tot: r.s + adj, corte: corte == null ? 26 : corte }); },
+  pintar(){},
+  resumo(el){ const c = this.calc(el); if (!c.k) return ''; return n1(c.tot) + '/30' + (c.completo ? (c.tot < c.corte ? ' · abaixo do corte' : ' · normal') : ' (parcial)'); },
+  alerta(el){ const c = this.calc(el); return c.completo && c.tot < c.corte; },
+  texto(el){
+    const c = this.calc(el); if (!c.k) return '';
+    let s = 'Avaliação Cognitiva Montreal (MoCA' + (tv(el, 'ver') ? ', versão ' + tv(el, 'ver') : '') + '): ' + n1(c.tot) + '/30' + (c.adj ? ', já incluído 1 ponto pela escolaridade' : '')
+      + (c.completo ? '' : ' (escore parcial, ' + c.k + ' de 7 domínios)') + ' (' + c.p.join(', ') + ').';
+    if (c.completo) s += ' ' + (c.tot < c.corte ? 'Abaixo' : 'Igual ou acima') + ' do ponto de corte adotado (' + n1(c.corte) + ').';
+    return s;
+  },
+  bind(){}
+};
+
+/* ───────── 5. CDR — Clinical Dementia Rating, 6 categorias ─────────
+   Registro da nota de cada categoria (0, 0,5, 1, 2, 3; cuidados pessoais sem 0,5) após a entrevista semiestruturada do instrumento,
+   cujo texto não é reproduzido. Escore global pelo algoritmo de Morris (Neurology 1993); soma das caixas 0–18. */
+const CDR_CAT = [['mem','Memória','memória'],['ori','Orientação','orientação'],['jul','Julgamento e resolução de problemas','julgamento e resolução de problemas'],['com','Assuntos na comunidade','assuntos na comunidade'],['lar','Lar e passatempos','lar e passatempos'],['cui','Cuidados pessoais','cuidados pessoais']];
+const CDR_NOMES = { 0:'normal', 0.5:'questionável', 1:'demência leve', 2:'demência moderada', 3:'demência grave' };
+const cdrN = v => String(v).replace('.', ',');
+function cdrGlobal(M, sec){
+  const igual = sec.filter(x => x === M).length, acima = sec.filter(x => x > M), abaixo = sec.filter(x => x < M);
+  if (M === 0) return sec.filter(x => x >= 0.5).length >= 2 ? 0.5 : 0;
+  if (M === 0.5) return sec.filter(x => x >= 1).length >= 3 ? 1 : 0.5;
+  /* M ≥ 1 */
+  if (sec.filter(x => x === 0).length >= 3) return 0.5;
+  if (igual >= 3) return M;
+  if ((acima.length >= 3 && abaixo.length >= 2) || (abaixo.length >= 3 && acima.length >= 2)) return M;   // 3 de um lado e 2 do outro
+  const lado = acima.length >= 3 ? acima : abaixo.length >= 3 ? abaixo : null;
+  if (!lado) return M;                        // nenhum lado com 3 ou mais (inclui 3 × 2 dividido): fica M
+  const cont = {}; lado.forEach(x => cont[x] = (cont[x] || 0) + 1);
+  const max = Math.max.apply(null, Object.values(cont));
+  const cand = Object.keys(cont).filter(k => cont[k] === max).map(Number);
+  cand.sort((x, y) => Math.abs(x - M) - Math.abs(y - M));   // empate no mesmo lado: a nota mais próxima de M
+  const g = cand[0];
+  return g === 0 ? 0.5 : g;                   // com M ≥ 1 o global não é 0
+}
+const CDR = {
+  id:'cdr', nome:'CDR', uso:'Clinical Dementia Rating · estadiamento (alienação mental)',
+  nota:'Notas por categoria após a entrevista com o periciado e o informante. Global pelo algoritmo de Morris (1993): confira em casos limítrofes.',
+  html(){ return CDR_CAT.map(c => '<div class="irow"><span class="it">' + c[1] + '</span>' + radios('cdr_' + c[0], (c[0] === 'cui' ? [0,1,2,3] : [0,0.5,1,2,3]).map(v => [String(v), cdrN(v), CDR_NOMES[v]])) + '</div>').join('')
+      + '<div class="iline" style="margin-top:6px"><b data-cdrg>Escore global: —</b></div>'; },
+  calc(el){
+    const v = {}; CDR_CAT.forEach(c => { const r = rv(el, 'cdr_' + c[0]); if (r != null) v[c[0]] = +r; });
+    const n = Object.keys(v).length, sb = Object.values(v).reduce((a, x) => a + x, 0);
+    const g = n === 6 ? cdrGlobal(v.mem, CDR_CAT.slice(1).map(c => v[c[0]])) : null;
+    return { v, n, sb, g };
+  },
+  pintar(el){ const c = this.calc(el); q(el, '[data-cdrg]').textContent = c.g != null ? 'Escore global: ' + cdrN(c.g) + ' (' + CDR_NOMES[c.g] + ') · soma das caixas ' + n1(c.sb) : c.n ? 'Escore global: complete as 6 categorias (' + c.n + '/6)' : 'Escore global: —'; },
+  resumo(el){ const c = this.calc(el); return c.g != null ? cdrN(c.g) + ' · ' + CDR_NOMES[c.g] + ' · SB ' + n1(c.sb) : c.n ? c.n + '/6 categorias' : ''; },
+  alerta(el){ const c = this.calc(el); return c.g != null && c.g >= 1; },
+  texto(el){ const c = this.calc(el); if (!c.n) return '';
+    const cats = CDR_CAT.filter(k => c.v[k[0]] != null).map(k => k[2] + ' ' + cdrN(c.v[k[0]])).join(', ');
+    return 'Escala Clínica de Demência (CDR): ' + cats + (c.g != null ? '; soma das caixas ' + n1(c.sb) + '; escore global ' + cdrN(c.g) + ' (' + CDR_NOMES[c.g] + ').' : ' (avaliação incompleta, ' + c.n + ' de 6 categorias).'); },
+  bind(){}
+};
+
+/* ───────── 6. Outros instrumentos (genérico) ───────── */
+const OUTROS_SUG = ['Pfeffer (FAQ) — atividades funcionais','Lawton-Brody — AIVD','Katz — ABVD','WHODAS 2.0 (12 itens)','PHQ-9','GAD-7','Teste do Relógio','Fluência verbal (animais)','Escala de Hamilton (HAM-D)','Vineland-3','ABAS-3','QI (WAIS/WISC) em laudo'];
+const linhaOutro = () => '<div class="irow outro"><input type="text" data-o="nome" list="instrSug" placeholder="instrumento" style="flex:1 1 200px">'
+  + '<input type="text" data-o="esc" placeholder="escore" style="width:64px"><span class="lbl">/</span><input type="text" data-o="max" placeholder="máx." style="width:52px">'
+  + '<input type="text" data-o="int" placeholder="interpretação (ex.: acima do corte ≥ 5)" style="flex:2 1 220px"><button class="x mini" type="button" data-orm title="Remover">×</button></div>';
+const OUTRO = {
+  id:'outro', nome:'Outros instrumentos', uso:'Pfeffer, Lawton, WHODAS 2.0, PHQ-9, GAD-7, relógio…',
+  nota:'Um por linha: nome, escore e interpretação. Use para escalas aplicadas por você ou trazidas em laudo.',
+  html(){ return '<datalist id="instrSug">' + OUTROS_SUG.map(s => '<option value="' + s + '">').join('') + '</datalist><div data-olist>' + linhaOutro() + '</div><div><button class="chip" type="button" data-oadd>+ instrumento</button></div>'; },
+  linhas(el){ return qa(el, '.outro').map(r => ({ nome: (q(r, '[data-o=nome]').value || '').trim(), esc: (q(r, '[data-o=esc]').value || '').trim(), max: (q(r, '[data-o=max]').value || '').trim(), int: (q(r, '[data-o=int]').value || '').trim() })).filter(o => o.nome && (o.esc || o.int)); },
+  pintar(){},
+  resumo(el){ const l = this.linhas(el); return l.length ? l.map(o => o.nome.split(' — ')[0] + (o.esc ? ' ' + o.esc : '')).join(' · ') : ''; },
+  alerta(){ return false; },
+  texto(el){ return this.linhas(el).map(o => o.nome.split(' — ')[0] + ': ' + (o.esc ? o.esc + (o.max ? '/' + o.max : '') : '') + (o.int ? (o.esc ? ', ' : '') + o.int : '') + '.').join(' '); },
+  bind(el){
+    q(el, '[data-oadd]').onclick = () => { q(el, '[data-olist]').insertAdjacentHTML('beforeend', linhaOutro()); const l = qa(el, '[data-o=nome]'); l[l.length - 1].focus(); };
+    q(el, '[data-olist]').onclick = e => { if (e.target.matches('[data-orm]')) { const rs = qa(el, '.outro'); if (rs.length > 1) e.target.closest('.outro').remove(); else qa(rs[0], 'input').forEach(i => i.value = ''); atual(); } };
+  }
+};
+
+const LISTA = [IM, IFBR, MEEM, MOCA, CDR, OUTRO];
+const corpo = I => '<div class="insb">' + I.html() + '</div><div class="insft"><span class="lbl inote">' + I.nota + '</span><button class="mini" type="button" data-limpar>Limpar</button></div>';
+box.innerHTML = LISTA.map(I => '<details class="ins" data-i="' + I.id + '"><summary><b>' + I.nome + '</b><span class="lbl">' + I.uso + '</span><span class="insres"></span></summary>' + corpo(I) + '</details>').join('');
+LISTA.forEach(I => { I.el = q(box, '[data-i="' + I.id + '"]'); I.bind(I.el); });
+function atual(){
+  LISTA.forEach(I => { I.pintar(I.el); const r = q(I.el, '.insres'); r.textContent = I.resumo(I.el); r.classList.toggle('alt', !!I.alerta(I.el)); });
+  compor();
+}
+box.addEventListener('input', atual); box.addEventListener('change', atual);
+box.addEventListener('click', e => {
+  const b = e.target.closest('[data-limpar]'); if (!b) return;
+  const d = b.closest('.ins'), I = LISTA.find(x => x.id === d.dataset.i);
+  qa(d, ':scope > :not(summary)').forEach(n => n.remove()); d.insertAdjacentHTML('beforeend', corpo(I)); I.bind(d); atual();
+});
+window.instrTexto = () => LISTA.map(I => I.texto(I.el)).filter(Boolean).join('\n');
+window.instrLimpar = () => { LISTA.forEach(I => { qa(I.el, ':scope > :not(summary)').forEach(n => n.remove()); I.el.insertAdjacentHTML('beforeend', corpo(I)); I.bind(I.el); I.el.open = false; }); atual(); };
+/* "Novo registro" (2º clique) também limpa os instrumentos */
+const nr = document.getElementById('novoReg');
+if (nr) nr.addEventListener('click', function(){ if (!this._arm) window.instrLimpar(); });
+atual();
+})();
+/* ==== SIASS-INSTR END ==== */
+/* ==== SIASS-FEEDBACK BEGIN ==== (dono: siass-pericia; sugestões e erros por e-mail + aviso de uso) */
+(function(){
+  const EMAIL = 'gucfaria@cefetmg.br';
+  const ver = (typeof VERSAO !== 'undefined' ? VERSAO : '');
+  const corpo = 'Descreva o erro ou a sugestão (o que fez, o que esperava, o que aconteceu):\n\n\n'
+    + '— Por favor, NÃO inclua nome, CPF, CID ou qualquer dado de periciado. —\n'
+    + 'Versão: ' + ver + '\nNavegador: ' + navigator.userAgent;
+  const href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('siass-pericia ' + ver.split(' ')[0] + ': erro ou sugestão') + '&body=' + encodeURIComponent(corpo);
+  const st = document.createElement('style');
+  st.textContent = '.fb-link{color:var(--ok);font-weight:500;text-decoration:none;border:1px solid var(--ok);border-radius:8px;padding:5px 11px;font-size:13px;background:#fff;white-space:nowrap}.fb-link:hover{background:var(--okbg)}footer .fb-link{padding:2px 9px;font-size:12px}.fb-aviso{flex-basis:100%}';
+  document.head.appendChild(st);
+  const novo = (txt, title) => { const a = document.createElement('a'); a.className = 'fb-link'; a.href = href; a.textContent = txt; a.title = title; return a; };
+  const novoReg = document.getElementById('novoReg');
+  if (novoReg) novoReg.parentNode.insertBefore(novo('✉ Sugestões', 'Encontrou um erro ou tem uma sugestão? Abre um e-mail para ' + EMAIL), novoReg);
+  const ft = document.querySelector('footer');
+  if (ft) {
+    const s = document.createElement('span'); s.append(novo('✉ Enviar erro ou sugestão', EMAIL), ' ' + EMAIL); ft.appendChild(s);
+    const av = document.createElement('span'); av.className = 'fb-aviso';
+    av.textContent = 'Ferramenta de apoio ao registro: os escores, os textos gerados e a conclusão devem ser conferidos pelo perito, que responde por eles. Instrumentos com direitos autorais (MEEM, MoCA, CDR) só têm o registro de escores.';
+    ft.appendChild(av);
+  }
+})();
+/* ==== SIASS-FEEDBACK END ==== */
 </script>
 </body>
 </html>

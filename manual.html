@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>siass-pericia — Manual de uso</title>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1c2320;--mute:#5d6661;--line:#e0ded5;--ok:#1f5f5b;--okbg:#e2efec;--amb:#fbf1c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55}
+header{background:var(--ok);color:#fff;padding:28px 24px}
+header .in,main{max-width:920px;margin:0 auto}
+header h1{margin:0;font-size:28px}
+header p{margin:6px 0 0;opacity:.9}
+header a{color:#fff}
+main{padding:24px}
+nav{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 20px;margin-bottom:24px}
+nav ol{margin:6px 0 0;padding-left:22px;columns:2}
+nav a{color:var(--ok)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 24px 20px;margin-bottom:20px}
+h2{color:var(--ok);font-size:22px;margin:18px 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--okbg);color:var(--ok)}
+code,kbd{background:#efeee8;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:14px}
+.ex{background:var(--amb);border-radius:6px;padding:10px 14px;font-family:Georgia,serif}
+.aviso{background:var(--okbg);border-left:4px solid var(--ok);padding:10px 14px;border-radius:4px}
+footer{max-width:920px;margin:0 auto;padding:10px 24px 40px;color:var(--mute);font-size:14px}
+@media (max-width:640px){nav ol{columns:1}}
+@media print{header{background:none;color:var(--ink)}header a{color:var(--ink)}nav{display:none}section{break-inside:avoid;border:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>siass-pericia — Manual de uso</h1>
+<p>Versão v0.5 · dezembro de 2026 · <a href="index.html">voltar à ferramenta</a></p>
+</div></header>
+<main>
+<nav><b>Conteúdo</b>
+<ol>
+<li><a href="#serve">Para que serve e o que não faz</a></li>
+<li><a href="#comecar">Antes de começar</a></li>
+<li><a href="#etapas">Passo a passo das 8 etapas</a></li>
+<li><a href="#resumo">Resumo do periciado</a></li>
+<li><a href="#exame">Exame pericial</a></li>
+<li><a href="#instr">Instrumentos estruturados</a></li>
+<li><a href="#envio">Envio ao SIASS</a></li>
+<li><a href="#priv">Privacidade e responsabilidade</a></li>
+<li><a href="#prob">Problemas comuns e retorno</a></li>
+</ol></nav>
+
+<section id="serve">
+<h2>1. Para que serve e o que não faz</h2>
+<p>A siass-pericia é uma página de apoio ao perito do SIASS. Ela acompanha o registro da perícia, da identificação do periciado ao envio do texto aos campos do sistema, e gera o texto a partir do que o perito marca e preenche.</p>
+<h3>O que ela faz</h3>
+<ul>
+<li>Reúne, com um clique na tela do SIASS, idade, cargo, órgão, lotação e tipo de perícia, e soma os dias de licença de todo o histórico por capítulo do CID, com o período recente.</li>
+<li>Estrutura os documentos apresentados (atestado, relatório, laudo, laudo neuropsicológico, receita, declaração, exames) com CID-10 e descrição automática.</li>
+<li>Monta o exame pericial por marcação, com o exame do estado mental opcional.</li>
+<li>Registra instrumentos: idade mental, IFBr-A, MEEM, MoCA, CDR e outros.</li>
+<li>Divide o texto no limite de cada campo do SIASS e cola os blocos no formulário por botões nos favoritos.</li>
+</ul>
+<h3>O que ela não faz</h3>
+<ul>
+<li>Não grava nada no SIASS: o perito revisa o formulário e clica em Gravar.</li>
+<li>Não guarda registros de periciados nem envia dados a outro site ou a inteligência artificial.</li>
+<li>Não conclui a perícia: escores, faixas e textos são apoio, e a conclusão é do perito.</li>
+</ul>
+</section>
+
+<section id="comecar">
+<h2>2. Antes de começar</h2>
+<p>Basta abrir a página no navegador e deixar os botões do SIASS na barra de favoritos. Nada precisa ser instalado e não é preciso ser administrador do computador.</p>
+<ol>
+<li>Abra a página em <b>gucfaria.github.io/siass-pericia</b> (Chrome, Edge ou Firefox).</li>
+<li>Mostre a barra de favoritos: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> no Windows, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> no Mac.</li>
+<li>Na etapa 1, arraste o botão <b>SIASS — Resumo do periciado</b> para a barra de favoritos. Isso é feito uma vez só; repita apenas se mudar os Ajustes do texto (a página avisa).</li>
+<li>Os botões de envio (<b>SIASS — Parte 1</b>, <b>Parte 2</b>…) ficam na etapa 8 e carregam o texto do registro atual. A cada registro, arraste-os de novo para a barra, substituindo os anteriores.</li>
+</ol>
+<p><b>Novo registro</b> (no alto da página, dois cliques) apaga tudo para a próxima perícia. <b>Abrir/fechar etapas</b> recolhe ou expande todas as etapas de uma vez.</p>
+</section>
+
+<section id="etapas">
+<h2>3. Passo a passo das 8 etapas</h2>
+<p>As etapas seguem a ordem do registro pericial; preencha só as que se aplicam ao caso. À direita, o <b>Texto do registro</b> mostra a prévia o tempo todo, com a parte em edição destacada em amarelo, e pode ser editado livremente.</p>
+<table>
+<tr><th style="width:28%">Etapa</th><th>O que fazer</th></tr>
+<tr><td>1. Identificação do periciado</td><td>No SIASS, clique em <b>Resumo do periciado</b> na tela da perícia e no Prontuário; use <b>Copiar resumo</b> no painel e cole o texto no campo da etapa.</td></tr>
+<tr><td>2. Documentos apresentados</td><td>Clique no tipo (+ Atestado, + Relatório médico, + Laudo neuropsicológico, + Receita, + Declaração…) e preencha data, emitente e conteúdo. Data e CID têm máscara, e o cursor avança sozinho. Exames complementares: escolha o grupo, clique no exame e digite o resultado.</td></tr>
+<tr><td>3. Queixas e história atual</td><td>Texto livre com o relato do periciado.</td></tr>
+<tr><td>4. Resumo do prontuário</td><td>Texto livre com o que importa das perícias anteriores.</td></tr>
+<tr><td>5. Exame pericial</td><td>O exame abre em branco. Marque os achados por seção ou use <b>Tudo normal</b> como ponto de partida (veja a seção Exame pericial).</td></tr>
+<tr><td>6. Instrumentos estruturados</td><td>Abra o instrumento aplicado (veja a seção Instrumentos).</td></tr>
+<tr><td>7. Conclusão e observações</td><td>Texto livre do perito.</td></tr>
+<tr><td>8. Envio ao SIASS</td><td>Confira os blocos, arraste os botões para os favoritos e clique neles com o formulário do SIASS aberto (veja a seção Envio).</td></tr>
+</table>
+<p>Na etapa 2, o CRM é digitado só com o número e a UF (MG por padrão), com RQE opcional; o laudo neuropsicológico pede o CRP. Os médicos digitados ficam lembrados neste navegador e voltam ao digitar o mesmo CRM. A receita vira uma lista de medicamentos com posologia.</p>
+</section>
+
+<section id="resumo">
+<h2>4. Resumo do periciado</h2>
+<p>O botão Resumo do periciado só lê a página do SIASS que já está aberta e mostra um painel com o texto pronto. Nada é gravado no SIASS nem enviado a outro site.</p>
+<p><b>Onde clicar.</b> Na tela da perícia, ele lê idade, cargo, órgão, lotação e tipo de perícia. No Prontuário, ele soma os dias de afastamento de todo o histórico por capítulo do CID, mostra o período contínuo mais recente com a data de início e lista os episódios anteriores no mesmo capítulo.</p>
+<p><b>Como o texto sai</b>, conforme o tipo de agendamento (exemplos fictícios):</p>
+<table>
+<tr><th style="width:28%">Agendamento</th><th>Exemplo de texto</th></tr>
+<tr><td>Servidor</td><td><span class="ex">Servidor de 47 anos, assistente em administração da UFCI-MG campus Exemplo, lotação na Coordenação Exemplo. Comparece para perícia de licença para tratamento da própria saúde.</span></td></tr>
+<tr><td>Acompanhamento de familiar</td><td>Os dados do servidor, terminando com “referente ao filho Nome Completo, de 9 anos (DN: dd/mm/aaaa)”.</td></tr>
+<tr><td>Pensionista</td><td>“Pensionista de 68 anos, com pensão vinculada à UFCI-MG.”</td></tr>
+</table>
+<p>O cargo concorda em gênero para servidoras, e o texto sai sem caixa alta, com acentos.</p>
+<p><b>Ajustes do texto</b> (etapa 1, recolhido): campi pela sigla da lotação (uma por linha, como <code>AX = Araxá</code>), siglas que devem ficar em maiúsculas e correções de palavras (<code>CASSIA = cássia</code>). Os ajustes ficam neste navegador e vão embutidos no botão: depois de alterar, arraste o botão de novo para a barra de favoritos.</p>
+</section>
+
+<section id="exame">
+<h2>5. Exame pericial</h2>
+<p>O exame abre em branco. Cada seção tem opções para clicar; clicar de novo num achado alterado alterna entre leve, significativo e desmarcado. <b>Incluir exame do estado mental</b> liga ou desliga essa parte do texto, e o estado mental pode ser recolhido para mostrar só o resumo do que foi marcado.</p>
+<p><b>Tudo normal</b> marca as funções principais e gera:</p>
+<p class="ex">Exame pericial: Apresenta-se em bom estado de higiene e cuidados pessoais, com vestes adequadas ao contexto. Mostra-se colaborativo e cordial durante a entrevista. Consciência clara, orientado auto e alopsiquicamente. Pensamento de curso normal, lógico e coerente. Humor eutímico. Afeto modulado, congruente com o humor, com boa ressonância afetiva. Juízo de realidade preservado e crítica de morbidade preservada.</p>
+<p>A partir daí, troque só o que estiver alterado. Os demais itens (atenção, memória, sensopercepção, volição, risco e outros) ficam sem marcação e entram no texto apenas se marcados. Formato <b>Texto corrido</b> ou <b>Por tópicos</b>; títulos <b>Nenhum</b>, <b>Por exame</b> ou <b>Exame pericial</b>.</p>
+<p>Exames complementares registrados antes aparecem em cinza como sugestão; marque a caixa para incluí-los no texto.</p>
+</section>
+
+<section id="instr">
+<h2>6. Instrumentos estruturados</h2>
+<p>Cada instrumento abre e fecha separadamente na etapa 6 e gera o próprio parágrafo no registro. Os resultados são indicativos e a interpretação final é do perito.</p>
+<table>
+<tr><th style="width:20%">Instrumento</th><th style="width:38%">Como preencher</th><th>O que a ferramenta calcula</th></tr>
+<tr><td>Idade mental (auxílio pré-escolar, Decreto 977/1993)</td><td>Para cada item: Realiza, Parcial, Não realiza ou N/A (limitação motora ou sensorial isolada), e a fonte da informação.</td><td>Por domínio, o percentual de itens indicativos. Um domínio é compatível com idade mental até 6 anos com 50% ou mais de itens indicativos e 60% ou mais avaliados; o resultado é favorável com 2 domínios compatíveis, sendo um Prático ou Social. É um roteiro não padronizado, que organiza a observação e apoia o julgamento clínico-pericial.</td></tr>
+<tr><td>IFBr-A (LC 142/2013)</td><td>Escolha o impedimento principal e pontue as 41 atividades: 25 não realiza, 50 com auxílio de terceiros, 75 adaptada, 100 independente. <b>Marcar 100 nas que faltam</b> agiliza.</td><td>Pontos por domínio e total, aplica o modelo fuzzy do tipo de impedimento e mostra a faixa indicativa da parte médica. Com a pontuação do serviço social, mostra a classificação conjunta.</td></tr>
+<tr><td>MEEM</td><td>Escores por domínio e escolaridade; escolha a referência (Brucki 2003 ou Bertolucci 1994).</td><td>Total e comparação com a mediana ou o ponto de corte da escolaridade.</td></tr>
+<tr><td>MoCA</td><td>Escores por domínio; ponto de corte editável (26 por padrão).</td><td>Total e posição em relação ao corte. A aplicação exige a certificação do detentor do teste.</td></tr>
+<tr><td>CDR</td><td>Classificação nas 6 categorias.</td><td>Soma das caixas e escore global pelo algoritmo de Morris (1993).</td></tr>
+<tr><td>Outros</td><td>Nome, versão e resultado de qualquer outro instrumento.</td><td>Parágrafo com o que foi informado.</td></tr>
+</table>
+<p><b>Faixas do IFBr-A usadas pela ferramenta.</b> Na parte médica, que é a metade da pontuação: grave até 2.869, moderada de 2.870 a 3.177, leve de 3.178 a 3.792 e insuficiente a partir de 3.793. Na classificação conjunta: grave até 5.739, moderada de 5.740 a 6.354, leve de 6.355 a 7.584 e insuficiente a partir de 7.585.</p>
+<p>MEEM, MoCA e CDR têm direitos autorais: a página só registra os escores e não reproduz o conteúdo dos testes.</p>
+</section>
+
+<section id="envio">
+<h2>7. Envio ao SIASS</h2>
+<p>Na etapa 8 o texto do registro é dividido em blocos no limite de cada campo, sem cortar palavras, e os botões colam os blocos no formulário aberto. Nenhum botão grava: revise e clique em Gravar.</p>
+<ol>
+<li>Confira os blocos. Cada um mostra o campo de destino e quantos caracteres usa: 1.196 no primeiro (Anamnese) e 592 nos demais. O limite e o campo de cada bloco podem ser trocados.</li>
+<li>Se quiser, marque <b>Exame começa em novo campo</b>, <b>Instrumentos e conclusão começam em novo campo</b> e <b>Marcar continuação com “...”</b>.</li>
+<li>Arraste <b>SIASS — Parte 1</b> para a barra de favoritos e clique nele com o formulário da perícia aberto. Ele preenche os quatro campos da primeira tela: Anamnese, Exame Físico/Clínico, Resultado do Exame e Observações Adicionais.</li>
+<li>Para textos longos, use <b>Parte 2</b>, <b>Parte 3</b>…, cada uma com dois blocos (Resultado do Exame e Observações Adicionais).</li>
+<li>Um aviso informa quantos campos foram preenchidos. Revise e clique em Gravar.</li>
+</ol>
+<p class="aviso"><b>Acrescentou algo no meio do texto?</b> Edite no Texto do registro da ferramenta, e não no SIASS: os blocos se redistribuem sozinhos e os botões se atualizam. Arraste-os de novo e cole.</p>
+<p><b>Forçar novo campo.</b> Digite <code>//</code> sozinho (entre espaços ou numa linha própria) no Texto do registro para começar um novo bloco naquele ponto. Endereços como https:// não são afetados.</p>
+<p>A ferramenta nunca cola no campo oculto de evolução da anamnese, que existe no formulário mas não aparece na tela.</p>
+</section>
+
+<section id="priv">
+<h2>8. Privacidade e responsabilidade do perito</h2>
+<p>Nada do que é digitado sai do navegador: a página é um arquivo HTML estático, sem servidor, sem banco de dados e sem inteligência artificial.</p>
+<ul>
+<li>O texto do registro fica só na aba aberta. Ao fechar a aba ou clicar em Novo registro, ele se perde; copie ou envie ao SIASS antes.</li>
+<li>Ficam guardados neste navegador apenas preferências (formato do exame, UF), os médicos digitados (nome, CRM, RQE) e os Ajustes do texto. Limpar os dados do navegador apaga essas preferências.</li>
+<li>Os botões dos favoritos só leem ou preenchem a página do SIASS aberta e não enviam nada a outro endereço.</li>
+<li>Em computador compartilhado, use Novo registro ao terminar cada perícia.</li>
+</ul>
+<p class="aviso">A ferramenta é apoio ao registro. Os escores, os textos gerados e a conclusão devem ser conferidos pelo perito, que responde por eles.</p>
+</section>
+
+<section id="prob">
+<h2>9. Problemas comuns e como dar retorno</h2>
+<table>
+<tr><th style="width:38%">Situação</th><th>O que fazer</th></tr>
+<tr><td>O resumo diz que o histórico de afastamentos não foi encontrado</td><td>Abra o Prontuário do servidor no SIASS e clique no botão de novo.</td></tr>
+<tr><td>O campus ou uma sigla sai errado no resumo</td><td>Corrija em Ajustes do texto e arraste o botão Resumo de novo para os favoritos.</td></tr>
+<tr><td>O botão de envio colou o texto de outra perícia</td><td>Os botões levam o texto do momento em que foram arrastados: arraste-os de novo após terminar o registro.</td></tr>
+<tr><td>O aviso informa campos não encontrados</td><td>Confira se está na tela certa do formulário (a primeira tela para a Parte 1) e se a perícia já foi iniciada.</td></tr>
+<tr><td>O CID não mostra a descrição</td><td>A tabela CID-10 vem num arquivo à parte; confira se a página carregou por completo ou digite a descrição.</td></tr>
+<tr><td>A barra de favoritos não aparece</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> no Windows, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> no Mac.</td></tr>
+</table>
+<p><b>Retorno.</b> Erros e sugestões vão pelo botão <b>Enviar erro ou sugestão</b> (no rodapé; no cabeçalho, o botão Sugestões), que abre um e-mail pronto. Não inclua nome, CPF ou qualquer dado de periciado: descreva a tela e o que aconteceu.</p>
+</section>
+</main>
+<footer>siass-pericia · Criado por Dr. Gustavo Coutinho de Faria, médico psiquiatra · SIASS UFCI-MG, Divisão de Saúde. Página sem servidor: nada do que é digitado sai deste navegador.</footer>
+</body>
+</html>
