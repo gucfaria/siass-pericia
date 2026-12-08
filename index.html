@@ -821,22 +821,47 @@ function mascCid(v){ const s = v.toUpperCase().replace(/[^A-Z0-9]/g, ''); const 
 function mascarar(inp, fn){ const fim = inp.selectionStart === inp.value.length; const v = fn(inp.value); if (v !== inp.value) { inp.value = v; if (fim) inp.setSelectionRange(v.length, v.length); } }
 /* CID-10: descrição automática se a tabela (cid10.js, DATASUS) estiver carregada */
 const cidDesc = c => (window.CID10 && (window.CID10[c.replace('.', '')] || window.CID10[c.slice(0,3)])) || '';
-function docFrase(d){
-  const t = tipoDe(d.tipo), c = t.campos, tem = f => c.indexOf(f) >= 0;
-  const nome = (d.tipo === 'outro' && d.nomeDoc) ? d.nomeDoc : t.nome.toLowerCase();
-  let s = 'Apresenta ' + nome + (d.data ? ' de ' + d.data : '');
-  const por = t.g === 'f' ? 'emitida por ' : 'emitido por ';
-  if (tem('med') && (d.nome || d.crm)) s += ', ' + por + [d.nome, d.crm ? '(CRM-' + d.uf + ' ' + d.crm + (d.rqe ? ', RQE ' + d.rqe : '') + (d.esp ? ', ' + d.esp : '') + ')' : (d.esp ? '(' + d.esp + ')' : '')].filter(Boolean).join(' ');
-  if (tem('psi') && (d.nome || d.crp)) s += ', ' + por + [d.nome, d.crp ? '(CRP ' + d.crp + ')' : ''].filter(Boolean).join(' ');
-  if (tem('livre') && d.emit) s += ', ' + por + d.emit;
-  if (tem('cid') && d.cid) s += ', CID ' + d.cid + (d.cidd ? ' - ' + d.cidd : '');
+/* Texto dos documentos. Vários CIDs por documento (d.cid/d.cidd = 1º; d.cx = demais).
+   Documentos do mesmo emitente (mesmo CRM/UF, CRP ou emitente livre) saem numa frase só, sem repetir quem emitiu;
+   se tiverem a mesma data, a data aparece uma vez. A descrição de um CID só sai na 1ª vez que ele aparece. */
+const docCids = d => [{ c:d.cid, d:d.cidd }].concat(d.cx || []).filter(x => x.c);
+const docNome = d => (d.tipo === 'outro' && d.nomeDoc) ? d.nomeDoc : tipoDe(d.tipo).nome.toLowerCase();
+const listaE = (a, sep) => a.length < 2 ? a.join('') : a.slice(0, -1).join(sep || ', ') + ' e ' + a[a.length - 1];
+function docEmitente(d){
+  const c = tipoDe(d.tipo).campos, tem = f => c.indexOf(f) >= 0;
+  if (tem('med') && (d.nome || d.crm)) return { k:'m|' + (d.crm ? d.uf + d.crm : d.nome.toLowerCase()), txt:[d.nome, d.crm ? '(CRM-' + d.uf + ' ' + d.crm + (d.rqe ? ', RQE ' + d.rqe : '') + (d.esp ? ', ' + d.esp : '') + ')' : (d.esp ? '(' + d.esp + ')' : '')].filter(Boolean).join(' ') };
+  if (tem('psi') && (d.nome || d.crp)) return { k:'p|' + (d.crp || d.nome.toLowerCase()), txt:[d.nome, d.crp ? '(CRP ' + d.crp + ')' : ''].filter(Boolean).join(' ') };
+  if (tem('livre') && d.emit) return { k:'l|' + d.emit.trim().toLowerCase(), txt:d.emit };
+  return null;
+}
+function docDet(d, visto, emGrupo){
+  const t = tipoDe(d.tipo), tem = f => t.campos.indexOf(f) >= 0; let s = '';
+  if (tem('cid')) { const cs = docCids(d); if (cs.length) { const it = cs.map(x => { const r = x.c + (x.d && !visto[x.c] ? ' - ' + x.d : ''); visto[x.c] = 1; return r; }); s += ', CID' + (it.length > 1 ? 's ' : ' ') + listaE(it, it.some(x => / - /.test(x)) ? '; ' : ', '); } }
   if (tem('dias') && d.dias) s += ', ' + t.diasTxt + ' ' + d.dias + ' dias';
   if (tem('meds')) { const m = (d.meds || []).filter(x => x.n).map(x => x.n + (x.p ? ', ' + x.p : '')); if (m.length) s += ', com prescrição de ' + m.join('; '); }
-  if (d.txt) s += (tem('meds') ? '. ' + d.txt.charAt(0).toUpperCase() + d.txt.slice(1) : ': ' + d.txt).replace(/\.\s*$/, '');
-  return s + '.';
+  if (d.txt) { const x = d.txt.replace(/\.\s*$/, ''); s += tem('meds') ? (emGrupo ? ' (' + x + ')' : '. ' + x.charAt(0).toUpperCase() + x.slice(1)) : ': ' + x; }
+  return s;
+}
+function docsFrases(){
+  const grupos = [], porK = {}, visto = {};
+  docs.forEach(d => { const e = docEmitente(d); if (e && porK[e.k]) porK[e.k].docs.push(d); else { const g = { e, docs:[d] }; grupos.push(g); if (e) porK[e.k] = g; } });
+  return grupos.map(g => {
+    const ds = g.docs;
+    if (ds.length === 1) {
+      const d = ds[0], t = tipoDe(d.tipo);
+      return 'Apresenta ' + docNome(d) + (d.data ? ' de ' + d.data : '') + (g.e ? ', ' + (t.g === 'f' ? 'emitida' : 'emitido') + ' por ' + g.e.txt : '') + docDet(d, visto, false) + '.';
+    }
+    const emit = (ds.some(d => tipoDe(d.tipo).g === 'm') ? 'emitidos' : 'emitidas') + ' por ' + g.e.txt;
+    const datas = ds.map(d => d.data).filter((v, i, a) => a.indexOf(v) === i);
+    if (datas.length === 1) {
+      const dets = ds.map(d => { const x = docDet(d, visto, true); return x ? docNome(d) + x : ''; }).filter(Boolean);
+      return 'Apresenta ' + listaE(ds.map(docNome)) + (datas[0] ? ' de ' + datas[0] : '') + ', ' + emit + (dets.length ? ': ' + dets.join('; ') : '') + '.';
+    }
+    return 'Apresenta documentos ' + emit + ': ' + ds.map(d => docNome(d) + (d.data ? ' de ' + d.data : '') + docDet(d, visto, true)).join('; ') + '.';
+  });
 }
 let complTxt = '';
-function docsTexto(){ return docs.map(docFrase).concat(complTxt ? ['Exames complementares: ' + complTxt] : []).concat(val('tDocs') ? [val('tDocs')] : []).join(' '); }
+function docsTexto(){ return docsFrases().concat(complTxt ? ['Exames complementares: ' + complTxt] : []).concat(val('tDocs') ? [val('tDocs')] : []).join(' '); }
 function docsPintar(){
   const box = $('docList'); box.innerHTML = '';
   docs.forEach((d, i) => {
@@ -848,12 +873,16 @@ function docsPintar(){
       + inp('data', 'dd/mm/aaaa', 'w-data', ' inputmode="numeric"')
       + (tem('dias') ? inp('dias', t.diasPh || 'dias', 'w-dias', ' inputmode="numeric"') : '')
       + '<button class="x" type="button" title="Remover">×</button></div>';
-    if (tem('med')) h += '<div class="dl">' + inp('nome', 'médico(a): nome', 'w-nome') + '<span class="pre">CRM</span>' + inp('crm', 'nº', 'w-crm', ' inputmode="numeric"')
+    if (tem('med')) h += '<div class="dl"><span class="pre">CRM</span>' + inp('crm', 'nº', 'w-crm', ' inputmode="numeric"')
       + '<select data-k="uf" class="w-uf">' + UFS.map(u => '<option' + (u === d.uf ? ' selected' : '') + '>' + u + '</option>').join('') + '</select>'
-      + inp('rqe', 'RQE (opcional)', 'w-rqe', ' inputmode="numeric"') + inp('esp', 'especialidade', 'w-esp') + '</div>';
+      + inp('nome', 'médico(a): nome (preenchido se o CRM já foi usado)', 'w-nome') + inp('rqe', 'RQE (opcional)', 'w-rqe', ' inputmode="numeric"') + inp('esp', 'especialidade', 'w-esp') + '</div>';
     if (tem('psi')) h += '<div class="dl">' + inp('nome', 'psicólogo(a) / neuropsicólogo(a): nome', 'w-nome') + '<span class="pre">CRP</span>' + inp('crp', 'ex.: 04/12345', 'w-rqe') + '</div>';
     if (tem('livre')) h += '<div class="dl">' + inp('emit', 'emitente: nome, profissão ou instituição', 'w-nome') + '</div>';
-    if (tem('cid')) h += '<div class="dl">' + inp('cid', 'CID', 'w-cid') + inp('cidd', window.CID10 ? 'diagnóstico (automático pelo CID)' : 'diagnóstico (opcional)', 'w-cidd') + '</div>';
+    if (tem('cid')) {
+      const phD = window.CID10 ? 'diagnóstico (automático pelo CID)' : 'diagnóstico (opcional)';
+      h += '<div class="dl">' + inp('cid', 'CID', 'w-cid') + inp('cidd', phD, 'w-cidd') + '<button class="chip" type="button" data-cadd="1" title="Acrescentar outro CID">+ CID</button></div>';
+      (d.cx || []).forEach((x, j) => { h += '<div class="dl"><input data-c="' + j + '" data-f="c" class="w-cid" placeholder="CID" value="' + esc(x.c) + '"><input data-c="' + j + '" data-f="d" class="w-cidd" placeholder="' + phD + '" value="' + esc(x.d) + '"><button class="x" type="button" data-cx="' + j + '" title="Remover CID">×</button></div>'; });
+    }
     if (tem('meds')) {
       if (!d.meds || !d.meds.length) d.meds = [{ n:'', p:'' }];
       h += '<div class="meds">' + d.meds.map((m, j) => '<div class="dl"><input data-m="' + j + '" data-f="n" class="w-nome" placeholder="medicamento e concentração (ex.: sertralina 50 mg)" value="' + esc(m.n) + '"><input data-m="' + j + '" data-f="p" class="w-esp" placeholder="posologia (ex.: 1 cp pela manhã) ⏎" value="' + esc(m.p) + '"><button class="x" type="button" data-mx="' + j + '" title="Remover medicamento">×</button></div>').join('')
@@ -864,6 +893,12 @@ function docsPintar(){
     row.addEventListener('input', e => {
       const el = e.target;
       if (el.dataset.m != null) { d.meds[+el.dataset.m][el.dataset.f] = el.value; compor(); return; }
+      if (el.dataset.c != null) {
+        const x = d.cx[+el.dataset.c];
+        if (el.dataset.f === 'c') { mascarar(el, mascCid); x.c = el.value; const desc = cidDesc(el.value); if (desc && (!x.d || x.a)) { x.d = desc; x.a = true; el.nextElementSibling.value = desc; } }
+        else { x.d = el.value; x.a = false; }
+        compor(); return;
+      }
       const k = el.dataset.k; if (!k || k === 'tipo' || k === 'uf') return;
       if (k === 'data') mascarar(el, mascData);
       if (k === 'cid') { mascarar(el, mascCid); const desc = cidDesc(el.value); const dd = row.querySelector('[data-k=cidd]'); if (desc && (!d.cidd || d._cidAuto)) { d.cidd = desc; d._cidAuto = true; dd.value = desc; } }
@@ -873,21 +908,24 @@ function docsPintar(){
       const inserindo = e.inputType && /^insert/.test(e.inputType) && el.selectionStart === el.value.length;
       if (inserindo) {
         const vai = f => { const n = row.querySelector('[data-k=' + f + ']') || row.querySelector('[data-m="0"]') || row.querySelector('[data-k=txt]'); if (n) { n.focus(); if (n.select && n.value) n.select(); } };
-        if (k === 'data' && el.value.length === 10) vai(tem('dias') ? 'dias' : tem('med') || tem('psi') ? 'nome' : tem('livre') ? 'emit' : 'txt');
+        if (k === 'data' && el.value.length === 10) vai(tem('dias') ? 'dias' : tem('med') ? 'crm' : tem('psi') ? 'nome' : tem('livre') ? 'emit' : 'txt');
         if (k === 'cid' && el.value.length === 5) vai(d.cidd ? 'txt' : 'cidd');
       }
-      if (k === 'crm' && medicos[d.uf + d.crm]) { const m = medicos[d.uf + d.crm]; ['nome','rqe','esp'].forEach(f => { if (!d[f] && m[f]) { d[f] = m[f]; row.querySelector('[data-k=' + f + ']').value = m[f]; } }); }
+      if (k === 'crm') medBusca();
       compor();
     });
+    function medBusca(){ const m = medicos[d.uf + d.crm]; if (!m) return; ['nome','rqe','esp'].forEach(f => { if (!d[f] && m[f]) { d[f] = m[f]; row.querySelector('[data-k=' + f + ']').value = m[f]; } }); }
     row.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.f === 'p') { e.preventDefault(); d.meds.push({ n:'', p:'' }); docsPintar(); compor(); const q = $('docList').children[i].querySelectorAll('[data-f=n]'); q[q.length - 1].focus(); } });
     row.addEventListener('change', e => {
       const k = e.target.dataset.k;
       if (k === 'tipo') { d.tipo = e.target.value; docsPintar(); compor(); return; }
-      if (k === 'uf') { d.uf = e.target.value; try { localStorage.setItem('siassPericiaUF', d.uf); } catch (x) {} compor(); }
+      if (k === 'uf') { d.uf = e.target.value; try { localStorage.setItem('siassPericiaUF', d.uf); } catch (x) {} medBusca(); compor(); }
       if (tem('med') && ['nome','crm','rqe','esp','uf'].indexOf(k) >= 0) medSalvar(d);
     });
     row.addEventListener('click', e => {
-      if (e.target.matches('.dl > .x:not([data-mx])')) { docs.splice(i, 1); docsPintar(); compor(); }
+      if (e.target.matches('.dl > .x:not([data-mx]):not([data-cx])')) { docs.splice(i, 1); docsPintar(); compor(); }
+      else if (e.target.dataset.cx != null) { d.cx.splice(+e.target.dataset.cx, 1); docsPintar(); compor(); }
+      else if (e.target.dataset.cadd) { (d.cx = d.cx || []).push({ c:'', d:'', a:false }); docsPintar(); compor(); const q = $('docList').children[i].querySelectorAll('[data-f=c]'); q[q.length - 1].focus(); }
       else if (e.target.dataset.mx != null) { d.meds.splice(+e.target.dataset.mx, 1); docsPintar(); compor(); }
       else if (e.target.dataset.madd) { d.meds.push({ n:'', p:'' }); docsPintar(); compor(); const q = $('docList').children[i].querySelectorAll('[data-f=n]'); q[q.length - 1].focus(); }
     });
@@ -900,7 +938,7 @@ $('docAdd').onclick = e => {
   const t = e.target.dataset.t; if (!t) return;
   if (t === 'exame') { const x = $('docExames'); x.open = true; x.scrollIntoView({ block:'start', behavior:'smooth' }); const i = x.querySelector('input'); if (i) i.focus(); return; }
   let uf = 'MG'; try { uf = localStorage.getItem('siassPericiaUF') || 'MG'; } catch (x) {}
-  docs.push({ tipo:t, data:'', dias:'', nome:'', crm:'', uf:uf, rqe:'', esp:'', crp:'', emit:'', nomeDoc:'', cid:'', cidd:'', meds:[], txt:'' }); docsPintar(); compor();
+  docs.push({ tipo:t, data:'', dias:'', nome:'', crm:'', uf:uf, rqe:'', esp:'', crp:'', emit:'', nomeDoc:'', cid:'', cidd:'', cx:[], meds:[], txt:'' }); docsPintar(); compor();
   const r = $('docList').lastElementChild; if (r) (r.querySelector('[data-k=nomeDoc]') || r.querySelector('[data-k=data]')).focus();
 };
 
@@ -1017,7 +1055,7 @@ $('exemploFic').onclick = function(){
   $('tIdent').value = 'Servidor de 47 anos, assistente em administração da Universidade Federal Exemplo, lotação na Coordenação de Registro Acadêmico. Comparece para perícia de licença para tratamento de saúde por junta oficial.';
   const med = { nome:'Dra. Ana Exemplo', crm:'12345', uf:'MG', rqe:'', esp:'psiquiatria', crp:'', emit:'', nomeDoc:'' };
   docs.push(Object.assign({ tipo:'atestado', data:'01/12/2026', dias:'30', cid:'F33.2', cidd:'Transtorno depressivo recorrente, episódio atual grave sem sintomas psicóticos', meds:[], txt:'' }, med));
-  docs.push(Object.assign({ tipo:'relatorio', data:'28/11/2026', dias:'30', cid:'F33.2', cidd:'Transtorno depressivo recorrente, episódio atual grave sem sintomas psicóticos', meds:[], txt:'em acompanhamento mensal desde agosto, com resposta parcial; aumento da dose do antidepressivo em outubro e associação de antipsicótico em novembro' }, med));
+  docs.push(Object.assign({ tipo:'relatorio', data:'28/11/2026', dias:'30', cid:'F33.2', cidd:'Transtorno depressivo recorrente, episódio atual grave sem sintomas psicóticos', cx:[{ c:'F41.1', d:'Ansiedade generalizada', a:true }], meds:[], txt:'em acompanhamento mensal desde agosto, com resposta parcial; aumento da dose do antidepressivo em outubro e associação de antipsicótico em novembro' }, med));
   docs.push(Object.assign({ tipo:'receita', data:'28/11/2026', dias:'', cid:'', cidd:'', meds:[{ n:'sertralina 200 mg', p:'1 cp pela manhã' }, { n:'quetiapina 50 mg', p:'1 cp à noite' }], txt:'' }, med));
   docsPintar();
   $('tHist').value = 'Relata piora do humor desde julho de 2026, com tristeza na maior parte do dia, desânimo, perda de interesse, insônia terminal e dificuldade de concentração. Refere melhora parcial do sono após o ajuste da medicação, mas mantém cansaço e dificuldade para tarefas do setor. Nega ideação suicida. Lombalgia intermitente, sem afastamento recente por esse motivo.';
