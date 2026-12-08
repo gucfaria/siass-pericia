@@ -806,7 +806,7 @@ return { SECTIONS, FISICO, VITAIS, EXAMES_COMUNS, EXAMES_GRUPOS, qual, novoEstad
 
 
 /* ---------- página (fluxo pericial) ---------- */
-const VERSAO = 'v0.8 · 08/12/2026';
+const VERSAO = 'v0.9.2 · 08/12/2026';
 const st = EXPSI.novoEstado();
 const prefs = { format:'corrido', titulo:'pericial' };  // titulo: 'nao' | 'sep' | 'pericial'
 try { const p = JSON.parse(localStorage.getItem('siassPericiaPrefs') || '{}'); if (p.format) prefs.format = p.format; if (typeof p.titulo === 'boolean') prefs.titulo = p.titulo ? 'sep' : 'nao'; else if (['nao','sep','pericial'].indexOf(p.titulo) >= 0) prefs.titulo = p.titulo; if (typeof p.psi === 'boolean') prefs.psi = p.psi; if (p.fechadas) prefs.fechadas = p.fechadas; } catch (e) {}
@@ -859,7 +859,14 @@ function docDet(d, visto, emGrupo){
   if (tem('cid')) { const cs = docCids(d); if (cs.length) { const it = cs.map(x => { const r = x.c + (x.d && !visto[x.c] ? ' - ' + x.d : ''); visto[x.c] = 1; return r; }); s += ', CID' + (it.length > 1 ? 's ' : ' ') + listaE(it, it.some(x => / - /.test(x)) ? '; ' : ', '); } }
   if (tem('dias') && d.dias) s += ', ' + t.diasTxt + ' ' + d.dias + ' dias';
   if (tem('meds')) { const m = (d.meds || []).filter(x => x.n).map(x => x.n + (x.p ? ', ' + x.p : '')); if (m.length) s += ', com prescrição de ' + m.join('; '); }
-  if (d.txt) { const x = d.txt.replace(/\.\s*$/, ''); s += tem('meds') ? (emGrupo ? ' (' + x + ')' : '. ' + x.charAt(0).toUpperCase() + x.slice(1)) : ': ' + x; }
+  if (d.txt) { const x = d.txt.replace(/\.\s*$/, '');
+    if (tem('meds')) s += emGrupo ? ' (' + x + ')' : '. ' + x.charAt(0).toUpperCase() + x.slice(1);
+    else {  // texto livre: "informa …" (ou "informando …" se a frase já usou gerúndio, ex.: "sugerindo afastamento")
+      const xm = /^[A-ZÀ-Ú][a-zà-ú]/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x;
+      const verbo = /^(informa|relata|refere|descreve|sugere|indica|recomenda|atesta|declara|conclui|mostra|evidencia|com|sem)\b/i.test(xm);
+      const gerundio = tem('dias') && d.dias && /ndo\b/.test(t.diasTxt || '');
+      s += ', ' + (verbo ? xm : (gerundio ? 'informando ' : 'informa ') + xm);
+    } }
   return s;
 }
 function docsFrases(){
@@ -1082,7 +1089,7 @@ $('exemploFic').onclick = function(){
   $('tIdent').value = 'Servidor de 47 anos, assistente em administração da Universidade Federal Exemplo, lotação na Coordenação de Registro Acadêmico. Comparece para perícia de licença para tratamento de saúde por junta oficial.';
   const med = { nome:'Dra. Ana Exemplo', crm:'12345', uf:'MG', rqe:'', esp:'psiquiatria', crp:'', emit:'', nomeDoc:'' };
   docs.push(Object.assign({ tipo:'atestado', data:'01/12/2026', dias:'30', cid:'F33.2', cidd:'Transtorno depressivo recorrente, episódio atual grave sem sintomas psicóticos', meds:[], txt:'' }, med));
-  docs.push(Object.assign({ tipo:'relatorio', data:'28/11/2026', dias:'30', cid:'F33.2', cidd:'Transtorno depressivo recorrente, episódio atual grave sem sintomas psicóticos', cx:[{ c:'F41.1', d:'Ansiedade generalizada', a:true }], meds:[], txt:'em acompanhamento mensal desde agosto, com resposta parcial; aumento da dose do antidepressivo em outubro e associação de antipsicótico em novembro' }, med));
+  docs.push(Object.assign({ tipo:'relatorio', data:'28/11/2026', dias:'30', cid:'F33.2', cidd:'Transtorno depressivo recorrente, episódio atual grave sem sintomas psicóticos', cx:[{ c:'F41.1', d:'Ansiedade generalizada', a:true }], meds:[], txt:'acompanhamento mensal desde agosto, com resposta parcial; aumento da dose do antidepressivo em outubro e associação de antipsicótico em novembro' }, med));
   docs.push(Object.assign({ tipo:'receita', data:'28/11/2026', dias:'', cid:'', cidd:'', meds:[{ n:'sertralina 200 mg', p:'1 cp pela manhã' }, { n:'quetiapina 50 mg', p:'1 cp à noite' }], txt:'' }, med));
   docsPintar();
   $('tHist').value = 'Relata piora do humor desde julho de 2026, com tristeza na maior parte do dia, desânimo, perda de interesse, insônia terminal e dificuldade de concentração. Refere melhora parcial do sono após o ajuste da medicação, mas mantém cansaço e dificuldade para tarefas do setor. Nega ideação suicida. Lombalgia intermitente, sem afastamento recente por esse motivo.';
@@ -1783,7 +1790,34 @@ atual();
   const st = document.createElement('style');
   st.textContent = '.fb-link{color:var(--ok);font-weight:500;text-decoration:none;border:1px solid var(--ok);border-radius:8px;padding:5px 11px;font-size:13px;background:#fff;white-space:nowrap}.fb-link:hover{background:var(--okbg)}footer .fb-link{padding:2px 9px;font-size:12px}.fb-aviso{flex-basis:100%}';
   document.head.appendChild(st);
-  const novo = (txt, title) => { const a = document.createElement('a'); a.className = 'fb-link'; a.href = href; a.textContent = txt; a.title = title; return a; };
+  /* mailto não faz nada quando o Mac não tem app de e-mail padrão (quem usa webmail): o botão abre um menu com Gmail, Outlook web, app de e-mail e copiar */
+  const assunto = 'Caderno do Perito ' + ver.split(' ')[0] + ': erro ou sugestão';
+  const opcoes = [
+    ['Gmail (navegador)', 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(EMAIL) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo)],
+    ['Outlook (navegador)', 'https://outlook.office.com/mail/deeplink/compose?to=' + encodeURIComponent(EMAIL) + '&subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo)],
+    ['App de e-mail do computador', href]
+  ];
+  st.textContent += '.fb-menu{position:absolute;z-index:50;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.12);padding:6px;display:flex;flex-direction:column;min-width:240px;font-size:13px}.fb-menu a,.fb-menu button{all:unset;cursor:pointer;padding:7px 10px;border-radius:6px;color:var(--ink)}.fb-menu a:hover,.fb-menu button:hover{background:var(--okbg)}.fb-menu small{color:var(--mute);padding:4px 10px 2px}';
+  let menu = null;
+  const fechar = () => { if (menu) { menu.remove(); menu = null; } };
+  document.addEventListener('click', e => { if (menu && !menu.contains(e.target) && !e.target.closest('.fb-link')) fechar(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+  function abrirMenu(el){
+    fechar(); menu = document.createElement('div'); menu.className = 'fb-menu';
+    menu.innerHTML = '<small>Enviar para ' + EMAIL + ' por:</small>';
+    opcoes.forEach(o => { const a = document.createElement('a'); a.textContent = o[0]; a.href = o[1]; if (/^https/.test(o[1])) { a.target = '_blank'; a.rel = 'noopener'; } a.onclick = () => setTimeout(fechar, 0); menu.appendChild(a); });
+    const c = document.createElement('button'); c.type = 'button'; c.textContent = 'Copiar endereço e texto';
+    c.onclick = () => { const t = 'Para: ' + EMAIL + '\nAssunto: ' + assunto + '\n\n' + corpo;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { if (typeof toast === 'function') toast('Copiado: cole no seu e-mail'); }, () => { window.prompt('Copie o texto abaixo:', t); }); fechar(); };
+    menu.appendChild(c);
+    document.body.appendChild(menu);
+    const r = el.getBoundingClientRect(), w = menu.offsetWidth;
+    menu.style.top = (window.scrollY + r.bottom + 4) + 'px';
+    menu.style.left = Math.max(8, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - w - 8)) + 'px';
+    if (r.bottom + menu.offsetHeight + 8 > window.innerHeight) menu.style.top = (window.scrollY + r.top - menu.offsetHeight - 4) + 'px';
+  }
+  const novo = (txt, title) => { const a = document.createElement('a'); a.className = 'fb-link'; a.href = href; a.textContent = txt; a.title = title;
+    a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (menu) fechar(); else abrirMenu(a); }); return a; };
   const novoReg = document.getElementById('novoReg');
   if (novoReg) novoReg.parentNode.insertBefore(novo('✉ Sugestões', 'Encontrou um erro ou tem uma sugestão? Abre um e-mail para ' + EMAIL), novoReg);
   const ft = document.querySelector('footer');
@@ -1921,7 +1955,8 @@ var PdfProntTexto = (function(){
     return P.perguntas.filter(function(q){ return !/ao final da licença/i.test(q[0]) && !/^Recomendações específicas$/i.test(q[0]) || (/^Recomendações específicas$/i.test(q[0]) && q[1]!=='-'); });
   }
   function filtrar(lista, o){
-    return lista.filter(function(P){ if (P.cancelada) return !!o.canceladas; if (PdfPront.ehLicenca(P)) return !!o.licencas; return true; });
+    function k(P){ var d=dataDe(P); return d ? d.slice(6)+d.slice(3,5)+d.slice(0,2) : ''; }
+    return lista.slice().reverse().sort(function(x,y){ return k(x)<k(y)?-1:k(x)>k(y)?1:0; }).filter(function(P){ if (P.cancelada) return !!o.canceladas; if (PdfPront.ehLicenca(P)) return !!o.licencas; return true; });
   }
   function montar(lista, o){
     o = o || {}; var vistos = {}, linhas = [];
@@ -1948,7 +1983,7 @@ var PdfProntTexto = (function(){
       });
     });
     if (!linhas.length) return '';
-    return 'Outras perícias no SIASS (prontuário em PDF):\n' + linhas.join('\n');
+    return 'Outras perícias no SIASS:\n' + linhas.join('\n');
   }
   return { montar:montar, filtrar:filtrar, dataDe:dataDe, frase:frase };
 })();
