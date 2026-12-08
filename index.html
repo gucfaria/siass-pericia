@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perícia SIASS — UFCI-MG</title>
+<title>Caderno do Perito — apoio ao registro pericial no SIASS</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f3ee;--card:#fff;--ink:#1c2320;--mute:#6b736f;--line:#e0ded5;--ok:#1f5f5b;--okbg:#e2efec;--alt:#a8461f;--altbg:#f9e7dd}
@@ -145,7 +145,7 @@ footer{max-width:1440px;margin:0 auto;padding:14px 20px 28px;display:flex;flex-w
 </head>
 <body>
 <header>
-  <h1>Perícia SIASS <small class="ver" id="verTop"></small></h1>
+  <h1>Caderno do Perito <small class="ver" id="verTop"></small></h1>
   <span class="lbl hint">Do início ao fim do registro: identificação → documentos → história → prontuário → exame → instrumentos → conclusão → envio ao SIASS.</span>
   <span class="spacer"></span>
   <a class="btn" id="manualLink" href="manual.html" target="_blank" rel="noopener" style="text-decoration:none" title="Como usar a ferramenta (abre em nova aba)">Manual de uso</a>
@@ -276,9 +276,9 @@ footer{max-width:1440px;margin:0 auto;padding:14px 20px 28px;display:flex;flex-w
 </section>
 
 <footer>
-  <span><b>siass-pericia</b> <span id="verFoot"></span></span>
+  <span><b>Caderno do Perito</b> <span id="verFoot"></span></span>
   <span>Criado por Dr. Gustavo Coutinho de Faria, médico psiquiatra · SIASS UFCI-MG, Divisão de Saúde</span>
-  <span>Página sem servidor: nada do que é digitado sai deste navegador.</span>
+  <span>Ferramenta independente, não oficial do SIASS. Página sem servidor: nada do que é digitado sai deste navegador.</span>
 </footer>
 <button class="btn primary" id="fab">Copiar texto</button>
 <div id="toast"></div>
@@ -786,7 +786,7 @@ return { SECTIONS, FISICO, VITAIS, EXAMES_COMUNS, EXAMES_GRUPOS, qual, novoEstad
 
 
 /* ---------- página (fluxo pericial) ---------- */
-const VERSAO = 'v0.6 · 08/12/2026';
+const VERSAO = 'v0.7 · 08/12/2026';
 const st = EXPSI.novoEstado();
 const prefs = { format:'corrido', titulo:'pericial' };  // titulo: 'nao' | 'sep' | 'pericial'
 try { const p = JSON.parse(localStorage.getItem('siassPericiaPrefs') || '{}'); if (p.format) prefs.format = p.format; if (typeof p.titulo === 'boolean') prefs.titulo = p.titulo ? 'sep' : 'nao'; else if (['nao','sep','pericial'].indexOf(p.titulo) >= 0) prefs.titulo = p.titulo; if (typeof p.psi === 'boolean') prefs.psi = p.psi; if (p.fechadas) prefs.fechadas = p.fechadas; } catch (e) {}
@@ -1130,9 +1130,16 @@ function sBlocos(){
   const ret = document.getElementById('sReticencias').checked;
   return out.filter(b => b.txt).map((b, i, arr) => Object.assign(b, { txt: ret ? (i > 0 && !b.forcada ? '...' : '') + b.txt + (i < arr.length - 1 && !arr[i + 1].forcada ? '...' : '') : b.txt }));
 }
-function sBookmarklet(data, label){
+function sBookmarklet(data, label, limpar){
   function siassFill(){
-    var DATA = '__DATA__', LABEL = '__LABEL__', filled = 0, errors = [];
+    var DATA = '__DATA__', LABEL = '__LABEL__', LIMPAR = '__LIMPAR__', filled = 0, errors = [], limpos = 0;
+    // Colar de novo depois de corrigir: os campos desta parte que ficaram sem texto são esvaziados (os demais são sobrescritos)
+    LIMPAR.forEach(function(f){
+      if (DATA.some(function(d){ return d.field === f && d.text; })) return;
+      var el = document.querySelector('[name="' + f + '"]'); if (!el || !el.value) return;
+      el.value = ''; ['input','change','blur'].forEach(function(ev){ el.dispatchEvent(new Event(ev, { bubbles:true })); });
+      el.dispatchEvent(new KeyboardEvent('keyup', { bubbles:true })); limpos++;
+    });
     DATA.forEach(function(item){
       if (!item.field || !item.text) return;
       var el = document.querySelector('[name="' + item.field + '"]');
@@ -1144,14 +1151,15 @@ function sBookmarklet(data, label){
     var bad = errors.length > 0;
     var terap = DATA.some(function(d){ return d.field === 'descricaoTerapeutica' && d.text && errors.indexOf(d.field) < 0; });
     var msg = filled > 0 ? '\u2713 ' + LABEL + ': ' + filled + ' campo(s) preenchido(s). Revise e clique Gravar.' : '\u26a0 Nenhum campo encontrado. Verifique se o formul\u00e1rio est\u00e1 aberto.';
-    if (terap) msg += '<br>Terap\u00eautica Institu\u00edda: clique em Incluir.';
+    if (limpos) msg += '<br>' + limpos + ' campo(s) sem texto nesta parte foram esvaziados.';
+    if (terap) msg += '<br>Terap\u00eautica Institu\u00edda: clique em Incluir (se j\u00e1 estava inclu\u00edda, altere ou exclua a anterior na lista).';
     if (bad) msg += '<br><strong>\u26a0 N\u00e3o encontrado:</strong> ' + errors.join(', ');
     var t = document.createElement('div'); t.innerHTML = msg;
     t.style.cssText = ['position:fixed','top:16px','right:16px','background:' + (bad ? '#b45309' : '#1a5c4a'),'color:#fff','padding:12px 20px','border-radius:8px','font-size:14px','z-index:2147483647','font-family:-apple-system,system-ui,sans-serif','box-shadow:0 4px 20px rgba(0,0,0,.2)','max-width:340px','line-height:1.4'].join(';');
     document.body.appendChild(t);
     setTimeout(function(){ t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(function(){ t.remove(); }, 400); }, bad ? 8000 : 4000);
   }
-  let src = siassFill.toString().replace("'__DATA__'", JSON.stringify(data)).replace("'__LABEL__'", JSON.stringify(label));
+  let src = siassFill.toString().replace("'__DATA__'", JSON.stringify(data)).replace("'__LABEL__'", JSON.stringify(label)).replace("'__LIMPAR__'", JSON.stringify(limpar || []));
   return 'javascript:' + encodeURIComponent('(' + src + ')()');
 }
 const sEsc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -1195,9 +1203,9 @@ function siassRender(){
   // bookmarklets: Parte 1 = blocos 1–4 (primeira tela do SIASS); depois de dois em dois
   const grupos = []; const pega = (a, z) => bl.slice(a, z).map((b, k) => ({ field:sCampo(a + k), text:b.txt })).filter(d => d.field);
   { const d = pega(0, 4); const tt = terapTexto(); if (tt) d.push({ field:'descricaoTerapeutica', text:tt.slice(0, TERAP_LIM) });
-    if (d.length) grupos.push({ label:'Parte 1', range:(bl.length ? 'Blocos 1–' + Math.min(4, bl.length) : 'só') + (tt ? ' + terapêutica' : ''), data:d }); }
-  for (let a = 4, p = 2; a < bl.length; a += 2, p++) { const d = pega(a, a + 2); if (d.length) grupos.push({ label:'Parte ' + p, range:'Bloco' + (a + 2 <= bl.length ? 's ' + (a + 1) + '–' + (a + 2) : ' ' + (a + 1)), data:d }); }
-  document.getElementById('sBms').innerHTML = grupos.map(g => '<div class="bm-z"><p><b>' + g.label + '</b> · ' + g.range + '<br>→ ' + g.data.map(d => (SIASS_FIELDS.find(f => f.v === d.field) || {}).l).join(', ') + '</p><a class="bm-link" href="' + sBookmarklet(g.data, g.label) + '">🏥 SIASS — ' + g.label + '</a></div>').join('');
+    if (d.length) grupos.push({ label:'Parte 1', range:(bl.length ? 'Blocos 1–' + Math.min(4, bl.length) : 'só') + (tt ? ' + terapêutica' : ''), data:d, limpar:SIASS_DEF_FIELDS.slice() }); }
+  for (let a = 4, p = 2; a < bl.length; a += 2, p++) { const d = pega(a, a + 2); if (d.length) grupos.push({ limpar:['resultadoExame','observacoesExame'], label:'Parte ' + p, range:'Bloco' + (a + 2 <= bl.length ? 's ' + (a + 1) + '–' + (a + 2) : ' ' + (a + 1)), data:d }); }
+  document.getElementById('sBms').innerHTML = grupos.map(g => '<div class="bm-z"><p><b>' + g.label + '</b> · ' + g.range + '<br>→ ' + g.data.map(d => (SIASS_FIELDS.find(f => f.v === d.field) || {}).l).join(', ') + '</p><a class="bm-link" href="' + sBookmarklet(g.data, g.label, g.limpar) + '">🏥 SIASS — ' + g.label + '</a></div>').join('');
 }
 (function siassInit(){
   ['sTxtAntes','sTxtDepois'].forEach(id => document.getElementById(id).addEventListener('input', siassRender));
@@ -1751,7 +1759,7 @@ atual();
   const corpo = 'Descreva o erro ou a sugestão (o que fez, o que esperava, o que aconteceu):\n\n\n'
     + '— Por favor, NÃO inclua nome, CPF, CID ou qualquer dado de periciado. —\n'
     + 'Versão: ' + ver + '\nNavegador: ' + navigator.userAgent;
-  const href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('siass-pericia ' + ver.split(' ')[0] + ': erro ou sugestão') + '&body=' + encodeURIComponent(corpo);
+  const href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Caderno do Perito ' + ver.split(' ')[0] + ': erro ou sugestão') + '&body=' + encodeURIComponent(corpo);
   const st = document.createElement('style');
   st.textContent = '.fb-link{color:var(--ok);font-weight:500;text-decoration:none;border:1px solid var(--ok);border-radius:8px;padding:5px 11px;font-size:13px;background:#fff;white-space:nowrap}.fb-link:hover{background:var(--okbg)}footer .fb-link{padding:2px 9px;font-size:12px}.fb-aviso{flex-basis:100%}';
   document.head.appendChild(st);
