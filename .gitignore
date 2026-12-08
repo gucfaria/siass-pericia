@@ -11,3 +11,7 @@ publicar.log
 *.rtf
 
 _backups/
+
+# páginas salvas do SIASS com dados reais (só local)
+apresentacao/Prints*/MEU PRONTUARIO*
+apresentacao/Prints*/Portal SIAPENet*

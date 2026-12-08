@@ -59,6 +59,7 @@ aside{position:sticky;top:74px;align-self:start;display:flex;flex-direction:colu
 .siass-in label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:500}
 .siass-in small{font-weight:400;color:var(--mute)}
 .siass-in textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;background:#fff}
+.siass-terap{margin:4px 0 12px;padding:8px 12px;border:1px dashed #cfd8d4;border-radius:8px}.siass-terap textarea{width:100%;margin-top:6px}.siass-terap .sb-row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:4px}
 .siass-opts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0}
 .siass-stats{font-size:12px;color:var(--mute);margin-bottom:8px}
 .siass-blocos{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
@@ -102,6 +103,8 @@ aside{position:sticky;top:74px;align-self:start;display:flex;flex-direction:colu
 .etapa:not(.fechada) .esum{visibility:hidden}
 .ebody{margin-top:10px}
 .etapa.fechada .ebody{display:none}
+.erecolher{display:flex;justify-content:flex-end;margin-top:10px}
+.xp-recolher{display:block;margin:6px 0 2px auto;font-size:12px;padding:2px 10px;border:1px solid #d5dbd8;border-radius:6px;background:#fff;color:#555;cursor:pointer}.xp-collapsed .xp-recolher{display:none}
 .etapa.fechada .tog{transform:rotate(-90deg)}
 .campo{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;line-height:1.5;resize:vertical;background:#fbfbf9}
 .campo:focus{outline:none;border-color:var(--ok);background:#fff}
@@ -147,6 +150,7 @@ footer{max-width:1440px;margin:0 auto;padding:14px 20px 28px;display:flex;flex-w
   <span class="spacer"></span>
   <a class="btn" id="manualLink" href="manual.html" target="_blank" rel="noopener" style="text-decoration:none" title="Como usar a ferramenta (abre em nova aba)">Manual de uso</a>
   <button class="btn" id="expandAll" title="Abrir ou fechar todas as etapas">Abrir/fechar etapas</button>
+  <button class="btn" id="exemploFic" title="Preenche a página com um caso fictício, para demonstração (nenhum dado real)">Carregar exemplo fictício</button>
   <button class="btn" id="novoReg" title="Apaga tudo o que foi digitado nesta página">Novo registro</button>
 </header>
 
@@ -250,7 +254,18 @@ footer{max-width:1440px;margin:0 auto;padding:14px 20px 28px;display:flex;flex-w
   <div class="siass-opts">
     <label class="chk"><input type="checkbox" id="sExNovo" checked> Exame começa em novo campo</label>
     <label class="chk"><input type="checkbox" id="sDepNovo" checked> Instrumentos e conclusão começam em novo campo</label>
-    <label class="chk"><input type="checkbox" id="sReticencias"> Marcar continuação com “...”</label>
+    <label class="chk"><input type="checkbox" id="sReticencias" checked> Marcar continuação com “...”</label>
+  </div>
+  <div class="siass-terap">
+    <label class="chk"><input type="checkbox" id="sTerapOn"> Preencher também o campo “Terapêutica Instituída” (opcional)</label>
+    <div id="sTerapBox" hidden>
+      <textarea class="campo" id="sTerap" rows="2" placeholder="Tratamento em curso (vai para o campo Terapêutica Instituída do SIASS, até 600 caracteres)…"></textarea>
+      <div class="sb-row">
+        <label class="chk"><input type="checkbox" id="sTerapAuto"> Montar a partir da receita apresentada (Documentos)</label>
+        <span class="lbl" id="sTerapCont"></span>
+      </div>
+      <p class="lbl">Vai junto no botão “Parte 1”. No SIASS, depois de colar, clique em <b>Incluir</b> na seção Terapêutica Instituída.</p>
+    </div>
   </div>
   <div class="siass-stats" id="sStats"></div>
   <div id="sBlocos" class="siass-blocos"></div>
@@ -649,6 +664,10 @@ function secCard(numero, titulo, resumo){
     if (resumo) _ui.paint.push(() => { const t = resumo(); sum.textContent = t.txt || '— sem marcação —'; sum.classList.toggle('alt', !!t.alt); });
   }
   const body = el('div', 'xp-body'); card.appendChild(body);
+  if (_ui.opts.compacto) {
+    const rec = el('button', 'xp-recolher', '▴ Recolher'); rec.type = 'button'; card.appendChild(rec);
+    rec.onclick = () => { card.classList.add('xp-collapsed'); if (head.getBoundingClientRect().top < 0) head.scrollIntoView({ block:'start' }); };
+  }
   return { card, head, body };
 }
 function _algumAlterado(selMap, groups){ return groups.some(g => (selMap[g.id] || []).some(i => g.opts[i] && !g.opts[i].n)); }
@@ -939,6 +958,9 @@ document.querySelectorAll('.etapa').forEach(sec => {
   sec.addEventListener('focusin', () => marcar(sec.dataset.p));
   sec.addEventListener('click', () => marcar(sec.dataset.p));
   sec.querySelector('.ehead').addEventListener('click', e => { if (e.target.closest('input,select,textarea,a')) return; sec.classList.toggle('fechada'); salvarFechadas(); });
+  const eb = sec.querySelector('.ebody');
+  if (eb) { const d = document.createElement('div'); d.className = 'erecolher'; d.innerHTML = '<button class="mini" type="button" title="Recolher esta etapa">▴ Recolher etapa</button>'; eb.appendChild(d);
+    d.firstChild.addEventListener('click', e => { e.stopPropagation(); sec.classList.add('fechada'); salvarFechadas(); if (sec.getBoundingClientRect().top < 0) sec.scrollIntoView({ block:'start' }); }); }
 });
 function salvarFechadas(){ prefs.fechadas = [...document.querySelectorAll('.etapa.fechada')].map(s => s.dataset.p); savePrefs(); }
 (prefs.fechadas || ['instr']).forEach(p => { const s = document.querySelector('.etapa[data-p="' + p + '"]'); if (s) s.classList.add('fechada'); });
@@ -982,6 +1004,31 @@ $('novoReg').onclick = function(){
   ['tIdent','tDocs','tHist','tPront','tInstr','tConcl'].forEach(id => $(id).value = '');
   docs.length = 0; docsPintar(); EXPSI.limparTudo(st); st.compl = []; EXPSI.repintar(); render(); window.scrollTo(0, 0); toast('Registro limpo');
 };
+/* ==== SIASS-EXEMPLO BEGIN ==== (dono: siass-pericia; caso fictício para demonstração ao vivo — o mesmo das telas em apresentacao/Prints e caso fictício/demo) */
+$('exemploFic').onclick = function(){
+  const b = this, campos = ['tIdent','tDocs','tHist','tPront','tInstr','tConcl'];
+  if ((campos.some(id => val(id)) || docs.length) && !b._arm) {
+    b._arm = true; b.textContent = 'Clique de novo: substitui o que foi digitado'; b.classList.add('primary');
+    setTimeout(() => { b._arm = false; b.textContent = 'Carregar exemplo fictício'; b.classList.remove('primary'); }, 3000); return;
+  }
+  b._arm = false; b.textContent = 'Carregar exemplo fictício'; b.classList.remove('primary');
+  campos.forEach(id => $(id).value = '');
+  docs.length = 0; EXPSI.limparTudo(st); st.compl = []; if (window.instrLimpar) window.instrLimpar();
+  $('tIdent').value = 'Servidor de 47 anos, assistente em administração da Universidade Federal Exemplo, lotação na Coordenação de Registro Acadêmico. Comparece para perícia de licença para tratamento de saúde por junta oficial.';
+  const med = { nome:'Dra. Ana Exemplo', crm:'12345', uf:'MG', rqe:'', esp:'psiquiatria', crp:'', emit:'', nomeDoc:'' };
+  docs.push(Object.assign({ tipo:'atestado', data:'01/12/2026', dias:'30', cid:'F33.2', cidd:'Transtorno depressivo recorrente, episódio atual grave sem sintomas psicóticos', meds:[], txt:'' }, med));
+  docs.push(Object.assign({ tipo:'relatorio', data:'28/11/2026', dias:'30', cid:'F33.2', cidd:'Transtorno depressivo recorrente, episódio atual grave sem sintomas psicóticos', meds:[], txt:'em acompanhamento mensal desde agosto, com resposta parcial; aumento da dose do antidepressivo em outubro e associação de antipsicótico em novembro' }, med));
+  docs.push(Object.assign({ tipo:'receita', data:'28/11/2026', dias:'', cid:'', cidd:'', meds:[{ n:'sertralina 200 mg', p:'1 cp pela manhã' }, { n:'quetiapina 50 mg', p:'1 cp à noite' }], txt:'' }, med));
+  docsPintar();
+  $('tHist').value = 'Relata piora do humor desde julho de 2026, com tristeza na maior parte do dia, desânimo, perda de interesse, insônia terminal e dificuldade de concentração. Refere melhora parcial do sono após o ajuste da medicação, mas mantém cansaço e dificuldade para tarefas do setor. Nega ideação suicida. Lombalgia intermitente, sem afastamento recente por esse motivo.';
+  $('tPront').value = 'Histórico no SIASS desde 10/03/2014: 901 dias de licença para tratamento da própria saúde, sendo 567 no capítulo F, 240 no capítulo M, 85 no capítulo S, 4 no capítulo J, 3 no capítulo A, 2 no capítulo K; além de 15 dias de licença por doença em pessoa da família. Período contínuo mais recente de 18/08/2026 a 07/12/2026, com 112 dias, CID F33.2, F33.1. Episódios anteriores no capítulo F: 03/04/2017 a 21/06/2017, 80 dias; 04/05/2020 a 01/08/2020, 90 dias; 08/11/2021 a 05/02/2022, 90 dias; 06/03/2023 a 19/04/2023, 45 dias; 05/02/2024 a 03/07/2024, 150 dias.';
+  EXPSI.tudoNormal(st); if (typeof enxugar === 'function') enxugar();
+  st.sel.humor.h = [1, 2]; st.sel.afeto.mod = [1];
+  EXPSI.repintar();
+  $('tConcl').value = 'Caso fictício para demonstração. Quadro depressivo recorrente em tratamento, com resposta parcial.';
+  render(); window.scrollTo(0, 0); toast('Exemplo fictício carregado');
+};
+/* ==== SIASS-EXEMPLO END ==== */
 $('verTop').textContent = VERSAO; $('verFoot').textContent = VERSAO;
 
 /* ==== SIASS-CORE BEGIN ==== (dono: siass-pericia; divisão do texto para o SIASS + bookmarklets) */
@@ -1050,7 +1097,9 @@ function sBookmarklet(data, label){
       el.dispatchEvent(new KeyboardEvent('keyup', { bubbles:true })); filled++;
     });
     var bad = errors.length > 0;
+    var terap = DATA.some(function(d){ return d.field === 'descricaoTerapeutica' && d.text && errors.indexOf(d.field) < 0; });
     var msg = filled > 0 ? '\u2713 ' + LABEL + ': ' + filled + ' campo(s) preenchido(s). Revise e clique Gravar.' : '\u26a0 Nenhum campo encontrado. Verifique se o formul\u00e1rio est\u00e1 aberto.';
+    if (terap) msg += '<br>Terap\u00eautica Institu\u00edda: clique em Incluir.';
     if (bad) msg += '<br><strong>\u26a0 N\u00e3o encontrado:</strong> ' + errors.join(', ');
     var t = document.createElement('div'); t.innerHTML = msg;
     t.style.cssText = ['position:fixed','top:16px','right:16px','background:' + (bad ? '#b45309' : '#1a5c4a'),'color:#fff','padding:12px 20px','border-radius:8px','font-size:14px','z-index:2147483647','font-family:-apple-system,system-ui,sans-serif','box-shadow:0 4px 20px rgba(0,0,0,.2)','max-width:340px','line-height:1.4'].join(';');
@@ -1061,9 +1110,31 @@ function sBookmarklet(data, label){
   return 'javascript:' + encodeURIComponent('(' + src + ')()');
 }
 const sEsc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+/* Terapêutica Instituída (opcional, desligada por padrão): texto livre ou montado das receitas apresentadas */
+const TERAP_K = 'siassPericiaTerap', TERAP_LIM = 600;
+const sTerap = { on:false, auto:true }; try { Object.assign(sTerap, JSON.parse(localStorage.getItem(TERAP_K) || '{}')); } catch (e) {}
+function terapDaReceita(){
+  return (typeof docs !== 'undefined' ? docs : []).filter(d => d.tipo === 'receita').map(d => {
+    const m = (d.meds || []).filter(x => x.n).map(x => x.n + (x.p ? ', ' + x.p : ''));
+    if (!m.length) return '';
+    const de = [d.data ? 'de ' + d.data : '', d.nome || ''].filter(Boolean).join(', ');
+    return m.join('; ') + (de ? ' (receita ' + de + ')' : '');
+  }).filter(Boolean).map((s, i) => i ? s : 'Em uso de ' + s).join('; ');
+}
+function terapTexto(){ if (!sTerap.on) return ''; const v = document.getElementById('sTerap').value.trim(); return v ? (/[.!?]$/.test(v) ? v : v + '.') : ''; }
+function terapSync(){
+  const ta = document.getElementById('sTerap'); if (!ta) return;
+  document.getElementById('sTerapBox').hidden = !sTerap.on;
+  document.getElementById('sTerapAuto').checked = !!sTerap.auto;
+  if (sTerap.on && sTerap.auto) ta.value = terapDaReceita();
+  const n = ta.value.trim().length, c = document.getElementById('sTerapCont');
+  c.textContent = n ? n + ' / ' + TERAP_LIM + (n > TERAP_LIM ? ' ⚠ será cortado' : '') : (sTerap.auto ? 'nenhuma receita com medicamentos em Documentos' : '');
+  c.style.color = n > TERAP_LIM ? '#b45309' : '';
+}
 function siassRender(){
+  terapSync();
   const bl = sBlocos(); const box = document.getElementById('sBlocos'); const st = document.getElementById('sStats');
-  if (!bl.length) { box.innerHTML = '<div class="lbl">Sem texto ainda.</div>'; document.getElementById('sBms').innerHTML = ''; st.textContent = ''; return; }
+  if (!bl.length && !terapTexto()) { box.innerHTML = '<div class="lbl">Sem texto ainda.</div>'; document.getElementById('sBms').innerHTML = ''; st.textContent = ''; return; }
   const tot = bl.reduce((a, b) => a + b.txt.length, 0);
   st.textContent = bl.length + ' bloco' + (bl.length > 1 ? 's' : '') + ' · ' + tot.toLocaleString('pt-BR') + ' caracteres';
   box.innerHTML = bl.map((b, i) => {
@@ -1078,13 +1149,20 @@ function siassRender(){
   }).join('');
   // bookmarklets: Parte 1 = blocos 1–4 (primeira tela do SIASS); depois de dois em dois
   const grupos = []; const pega = (a, z) => bl.slice(a, z).map((b, k) => ({ field:sCampo(a + k), text:b.txt })).filter(d => d.field);
-  { const d = pega(0, 4); if (d.length) grupos.push({ label:'Parte 1', range:'Blocos 1–' + Math.min(4, bl.length), data:d }); }
+  { const d = pega(0, 4); const tt = terapTexto(); if (tt) d.push({ field:'descricaoTerapeutica', text:tt.slice(0, TERAP_LIM) });
+    if (d.length) grupos.push({ label:'Parte 1', range:(bl.length ? 'Blocos 1–' + Math.min(4, bl.length) : 'só') + (tt ? ' + terapêutica' : ''), data:d }); }
   for (let a = 4, p = 2; a < bl.length; a += 2, p++) { const d = pega(a, a + 2); if (d.length) grupos.push({ label:'Parte ' + p, range:'Bloco' + (a + 2 <= bl.length ? 's ' + (a + 1) + '–' + (a + 2) : ' ' + (a + 1)), data:d }); }
   document.getElementById('sBms').innerHTML = grupos.map(g => '<div class="bm-z"><p><b>' + g.label + '</b> · ' + g.range + '<br>→ ' + g.data.map(d => (SIASS_FIELDS.find(f => f.v === d.field) || {}).l).join(', ') + '</p><a class="bm-link" href="' + sBookmarklet(g.data, g.label) + '">🏥 SIASS — ' + g.label + '</a></div>').join('');
 }
 (function siassInit(){
   ['sTxtAntes','sTxtDepois'].forEach(id => document.getElementById(id).addEventListener('input', siassRender));
   ['sExNovo','sDepNovo','sReticencias'].forEach(id => document.getElementById(id).addEventListener('change', siassRender));
+  const tSalva = () => { try { localStorage.setItem(TERAP_K, JSON.stringify({ on:sTerap.on, auto:sTerap.auto })); } catch (e) {} };
+  const tOn = document.getElementById('sTerapOn'); tOn.checked = !!sTerap.on;
+  tOn.addEventListener('change', () => { sTerap.on = tOn.checked; tSalva(); siassRender(); });
+  document.getElementById('sTerapAuto').addEventListener('change', e => { sTerap.auto = e.target.checked; tSalva(); siassRender(); });
+  document.getElementById('sTerap').addEventListener('input', () => { if (sTerap.auto) { sTerap.auto = false; tSalva(); } clearTimeout(sEstado.tt); sEstado.tt = setTimeout(siassRender, 200); });
+  const nr0 = document.getElementById('novoReg'); if (nr0) nr0.addEventListener('click', function(){ if (!this._arm) { document.getElementById('sTerap').value = ''; siassRender(); } });
   const box = document.getElementById('sBlocos');
   box.addEventListener('input', e => { const i = e.target.dataset.stam; if (i != null) { sEstado.tam[+i] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; clearTimeout(sEstado.t); sEstado.t = setTimeout(siassRender, 120); } });
   box.addEventListener('change', e => { const i = e.target.dataset.scampo; if (i != null) { sEstado.campo[+i] = e.target.value; siassRender(); } });
