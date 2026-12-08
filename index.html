@@ -786,7 +786,7 @@ return { SECTIONS, FISICO, VITAIS, EXAMES_COMUNS, EXAMES_GRUPOS, qual, novoEstad
 
 
 /* ---------- página (fluxo pericial) ---------- */
-const VERSAO = 'v0.5 · 07/12/2026';
+const VERSAO = 'v0.6 · 08/12/2026';
 const st = EXPSI.novoEstado();
 const prefs = { format:'corrido', titulo:'pericial' };  // titulo: 'nao' | 'sep' | 'pericial'
 try { const p = JSON.parse(localStorage.getItem('siassPericiaPrefs') || '{}'); if (p.format) prefs.format = p.format; if (typeof p.titulo === 'boolean') prefs.titulo = p.titulo ? 'sep' : 'nao'; else if (['nao','sep','pericial'].indexOf(p.titulo) >= 0) prefs.titulo = p.titulo; if (typeof p.psi === 'boolean') prefs.psi = p.psi; if (p.fechadas) prefs.fechadas = p.fechadas; } catch (e) {}
@@ -847,6 +847,10 @@ function docsFrases(){
   docs.forEach(d => { const e = docEmitente(d); if (e && porK[e.k]) porK[e.k].docs.push(d); else { const g = { e, docs:[d] }; grupos.push(g); if (e) porK[e.k] = g; } });
   return grupos.map(g => {
     const ds = g.docs;
+    if (g.e && ds.length > 1) {  // emitente com os dados mais completos do grupo (ex.: RQE digitado só num dos documentos)
+      const m = Object.assign({}, ds[0]); ['nome','rqe','esp','crp'].forEach(f => { m[f] = ds.map(x => (x[f] || '').trim()).find(Boolean) || ''; });
+      g.e = docEmitente(m);
+    }
     if (ds.length === 1) {
       const d = ds[0], t = tipoDe(d.tipo);
       return 'Apresenta ' + docNome(d) + (d.data ? ' de ' + d.data : '') + (g.e ? ', ' + (t.g === 'f' ? 'emitida' : 'emitido') + ' por ' + g.e.txt : '') + docDet(d, visto, false) + '.';
@@ -914,7 +918,10 @@ function docsPintar(){
       if (k === 'crm') medBusca();
       compor();
     });
-    function medBusca(){ const m = medicos[d.uf + d.crm]; if (!m) return; ['nome','rqe','esp'].forEach(f => { if (!d[f] && m[f]) { d[f] = m[f]; row.querySelector('[data-k=' + f + ']').value = m[f]; } }); }
+    function medBusca(){
+      const outro = docs.find(x => x !== d && x.crm && x.crm === d.crm && x.uf === d.uf);
+      const sal = medicos[d.uf + d.crm] || {}, m = {}; ['nome','rqe','esp'].forEach(f => { m[f] = (outro && outro[f]) || sal[f] || ''; });
+      if (!m.nome && !m.rqe && !m.esp) return; ['nome','rqe','esp'].forEach(f => { if (!d[f] && m[f]) { d[f] = m[f]; row.querySelector('[data-k=' + f + ']').value = m[f]; } }); }
     row.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.f === 'p') { e.preventDefault(); d.meds.push({ n:'', p:'' }); docsPintar(); compor(); const q = $('docList').children[i].querySelectorAll('[data-f=n]'); q[q.length - 1].focus(); } });
     row.addEventListener('change', e => {
       const k = e.target.dataset.k;
