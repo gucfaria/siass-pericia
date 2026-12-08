@@ -806,7 +806,7 @@ return { SECTIONS, FISICO, VITAIS, EXAMES_COMUNS, EXAMES_GRUPOS, qual, novoEstad
 
 
 /* ---------- página (fluxo pericial) ---------- */
-const VERSAO = 'v0.9.2 · 08/12/2026';
+const VERSAO = 'v0.9.4 · 08/12/2026';
 const st = EXPSI.novoEstado();
 const prefs = { format:'corrido', titulo:'pericial' };  // titulo: 'nao' | 'sep' | 'pericial'
 try { const p = JSON.parse(localStorage.getItem('siassPericiaPrefs') || '{}'); if (p.format) prefs.format = p.format; if (typeof p.titulo === 'boolean') prefs.titulo = p.titulo ? 'sep' : 'nao'; else if (['nao','sep','pericial'].indexOf(p.titulo) >= 0) prefs.titulo = p.titulo; if (typeof p.psi === 'boolean') prefs.psi = p.psi; if (p.fechadas) prefs.fechadas = p.fechadas; } catch (e) {}
@@ -1181,10 +1181,13 @@ function sBookmarklet(data, label, limpar){
     if (limpos) msg += '<br>' + limpos + ' campo(s) sem texto nesta parte foram esvaziados.';
     if (terap) msg += '<br>Terap\u00eautica Institu\u00edda: clique em Incluir (se j\u00e1 estava inclu\u00edda, altere ou exclua a anterior na lista).';
     if (bad) msg += '<br><strong>\u26a0 N\u00e3o encontrado:</strong> ' + errors.join(', ');
+    if (filled > 0) msg += '<br><strong>\ud83d\uddd1 Depois de gravar, apague este bot\u00e3o dos favoritos:</strong> ele guarda o texto do periciado.';
     var t = document.createElement('div'); t.innerHTML = msg;
     t.style.cssText = ['position:fixed','top:16px','right:16px','background:' + (bad ? '#b45309' : '#1a5c4a'),'color:#fff','padding:12px 20px','border-radius:8px','font-size:14px','z-index:2147483647','font-family:-apple-system,system-ui,sans-serif','box-shadow:0 4px 20px rgba(0,0,0,.2)','max-width:340px','line-height:1.4'].join(';');
     document.body.appendChild(t);
-    setTimeout(function(){ t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(function(){ t.remove(); }, 400); }, bad ? 8000 : 4000);
+    var fechar = function(){ t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(function(){ t.remove(); }, 400); };
+    t.innerHTML += '<div style="margin-top:6px;font-size:12px;opacity:.8">(clique no aviso para fechar)</div>'; t.style.cursor = 'pointer'; t.onclick = fechar;
+    setTimeout(fechar, 30000);
   }
   let src = siassFill.toString().replace("'__DATA__'", JSON.stringify(data)).replace("'__LABEL__'", JSON.stringify(label)).replace("'__LIMPAR__'", JSON.stringify(limpar || []));
   return 'javascript:' + encodeURIComponent('(' + src + ')()');
