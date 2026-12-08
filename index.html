@@ -141,6 +141,19 @@ footer{max-width:1440px;margin:0 auto;padding:14px 20px 28px;display:flex;flex-w
 .psibloco{border-left:3px solid var(--okbg);padding-left:10px}
 .docex{margin:8px 0;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fbfbf9}.docex summary{cursor:pointer;font-size:13px;font-weight:500}
 .meds{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.meds .dl{width:100%}
+/* leitor do PDF do prontuário */
+.pdfbox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1.5px dashed #a7d9c8;background:#e0f2ec;border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.pdfbox.sobre{background:#cfeadf;border-color:var(--ok)}
+.pdfbox .lbl{flex:1 1 300px}
+.pdfbox .opc{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);width:100%}
+#pdfStatus{font-size:12px;color:var(--mute);width:100%}
+#pdfStatus:empty{display:none}
+.pdflista{margin:6px 0;font-size:12.5px}
+.pdfit{padding:3px 0;border-bottom:1px solid var(--line)}
+.pdfit.canc{color:var(--mute)}
+.pdfit .tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;background:#fff}
+.pdfit .tag.alt{border-color:#e2b9a4;background:var(--altbg);color:var(--alt)}
+.pdfacoes{display:flex;gap:8px;align-items:center;margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -196,6 +209,13 @@ footer{max-width:1440px;margin:0 auto;padding:14px 20px 28px;display:flex;flex-w
 <section class="etapa" data-p="pront" id="e-pront">
   <div class="ehead"><span class="enum">4</span><h2>Resumo do prontuário</h2><span class="esum"></span><button class="mini tog" type="button">▾</button></div>
   <div class="ebody">
+    <div class="pdfbox" id="pdfBox">
+      <label class="btn" style="cursor:pointer">📄 PDF do Prontuário<input type="file" id="pdfArq" accept="application/pdf,.pdf" style="display:none"></label>
+      <span class="lbl">Arraste aqui o PDF do Prontuário exportado do SIASS (ou clique no botão) para resumir as perícias que <b>não são licença</b>: aposentadoria, reversão, sanidade mental para PAD, remoção, capacidade laborativa e pareceres de outros profissionais. O arquivo é lido só neste navegador e não é enviado a lugar nenhum.</span>
+      <div class="opc"><label><input type="checkbox" id="pdfLic"> incluir licenças</label><label><input type="checkbox" id="pdfCanc"> incluir canceladas</label></div>
+      <div id="pdfStatus"></div>
+    </div>
+    <div id="pdfRes"></div>
     <textarea class="campo" id="tPront" rows="3" placeholder="Cole aqui o texto do painel no Prontuário do SIASS (mesmo botão 📋), e complete se quiser…"></textarea>
   </div>
 </section>
@@ -786,7 +806,7 @@ return { SECTIONS, FISICO, VITAIS, EXAMES_COMUNS, EXAMES_GRUPOS, qual, novoEstad
 
 
 /* ---------- página (fluxo pericial) ---------- */
-const VERSAO = 'v0.7 · 08/12/2026';
+const VERSAO = 'v0.8 · 08/12/2026';
 const st = EXPSI.novoEstado();
 const prefs = { format:'corrido', titulo:'pericial' };  // titulo: 'nao' | 'sep' | 'pericial'
 try { const p = JSON.parse(localStorage.getItem('siassPericiaPrefs') || '{}'); if (p.format) prefs.format = p.format; if (typeof p.titulo === 'boolean') prefs.titulo = p.titulo ? 'sep' : 'nao'; else if (['nao','sep','pericial'].indexOf(p.titulo) >= 0) prefs.titulo = p.titulo; if (typeof p.psi === 'boolean') prefs.psi = p.psi; if (p.fechadas) prefs.fechadas = p.fechadas; } catch (e) {}
@@ -1775,6 +1795,240 @@ atual();
   }
 })();
 /* ==== SIASS-FEEDBACK END ==== */
+
+/* ==== SIASS-PDF BEGIN ==== (dono: siass-pericia; leitor do PDF "Prontuário" exportado do SIASS — perícias sem licença) */
+/* Leitor do PDF "Prontuário" exportado pelo SIASS: extrai as perícias (tipo, data, junta/singular, CID, conclusão, pareceres).
+   Entrada: itens de texto do pdf.js [{p,x,y,w,s}] (p = página, x/y em pontos, y cresce para cima). Nada sai do navegador. */
+var PdfPront = (function(){
+  var SEC = ['PERÍCIAS','DADOS DO PERICIADO','DADOS DO AGENDAMENTO','ANAMNESE','EXAME FÍSICO / CLÍNICO','EXAMES COMPLEMENTARES',
+    'TERAPÊUTICA INSTITUÍDA','DIAGNÓSTICO/CIDS','CID PRINCIPAL','OUTROS CIDS','LAUDO','CONCLUSÃO DA PERÍCIA','PERGUNTAS','AFASTAMENTO',
+    'CANCELAMENTO','AVALIAÇÕES ANTERIORES','AVALIAÇÃO','CONCLUSÃO','HISTÓRICO DE AFASTAMENTOS DE SAÚDE','RELATÓRIO DE OCORRÊNCIAS MÉDICAS'];
+  var RE_DATA = /^\d{2}\/\d{2}\/\d{4}$/;
+  function norm(s){ return (s||'').replace(/\s+/g,' ').trim(); }
+  function ordenar(it){
+    // página, depois linha (y de cima para baixo, tolerância 2 pt), depois x
+    return it.slice().sort(function(a,b){ return a.p-b.p || (Math.abs(a.y-b.y)>2 ? b.y-a.y : a.x-b.x); });
+  }
+  function limpar(items){
+    return ordenar(items.filter(function(i){ var s=norm(i.s); return s && !/^Página \d+ de \d+$/.test(s) && !/^Emitido por:/.test(s); })
+      .map(function(i){ return {p:i.p,x:i.x,y:i.y,w:i.w||0,s:norm(i.s)}; }));
+  }
+  // valor à direita de um rótulo (mesma página, faixa vertical próxima)
+  function aDireita(arr, rot, tol, filtro){
+    var c = arr.filter(function(i){ return i.p===rot.p && i.x>rot.x+(rot.w||0)-2 && Math.abs(i.y-rot.y)<=(tol||12) && i!==rot && (!filtro || filtro(i)); });
+    c.sort(function(a,b){ return a.x-b.x || b.y-a.y; });
+    return c;
+  }
+  function acha(arr, re){ for (var k=0;k<arr.length;k++) if (re.test(arr[k].s)) return arr[k]; return null; }
+  function secoes(bl){
+    var out={}, atual='_inicio'; out[atual]=[];
+    bl.forEach(function(i){
+      if (i.x<90 && SEC.indexOf(i.s)>=0 && !(i.s==='AVALIAÇÃO' && !out['AVALIAÇÕES ANTERIORES'])) { atual=i.s; if(!out[atual]) out[atual]=[]; else { atual=i.s+'#'+Object.keys(out).length; out[atual]=[]; } return; }
+      out[atual].push(i);
+    });
+    return out;
+  }
+  function texto(arr, rotulos){
+    return norm(arr.filter(function(i){ return rotulos.indexOf(i.s)<0; }).map(function(i){ return i.s; }).join(' '))
+      .replace(/(\S)\.\.\. \.\.\.(\S)/g,'$1 $2');
+  }
+  function cidDe(s){ var m=/^([A-Za-z]\d{2,3})\s*-\s*(.*)$/.exec(s); return m ? {c:m[1].toUpperCase(), d:m[2]} : null; }
+
+  function cabecalho(sec){
+    // tabela "Número | Área Pericial | Tipo de Perícia | Nome do Perito": cada item vai para a coluna de centro mais próximo
+    var a = sec._inicio || [], cols = {};
+    ['Número','Área Pericial','Tipo de Perícia','Nome do Perito'].forEach(function(n){ var h=acha(a,new RegExp('^'+n+'$')); if(h) cols[n]=h.x+(h.w||0)/2; });
+    var r = {numero:'', tipo:[], perito:[]};
+    if (!cols['Tipo de Perícia']) return r;
+    a.forEach(function(i){
+      if (cols[i.s]!==undefined) return;
+      var cx=i.x+(i.w||0)/2, best=null, bd=1e9;
+      Object.keys(cols).forEach(function(n){ var d=Math.abs(cols[n]-cx); if(d<bd){bd=d;best=n;} });
+      if (/^\d{1,7}\/\d{4}$/.test(i.s.replace(/\s/g,''))) { r.numero=i.s.replace(/\s/g,''); return; }
+      if (best==='Tipo de Perícia') r.tipo.push(i); else if (best==='Nome do Perito') r.perito.push(i);
+    });
+    r.tipo = norm(ordenar(r.tipo).map(function(i){return i.s;}).join(' '));
+    r.perito = norm(ordenar(r.perito).map(function(i){return i.s;}).join(' '));
+    return r;
+  }
+
+  function pericia(bl){
+    var sec = secoes(bl), cab = cabecalho(sec), ag = sec['DADOS DO AGENDAMENTO'] || [];
+    var P = { numero:cab.numero, tipo:cab.tipo, perito:cab.perito, modo:'', data:'', dataAgenda:'', unidade:'', cid:null, outrosCids:[],
+      resultado:'', dataLaudo:'', tipoAgendado:'', tipoLaudo:'', conclusao:'', perguntas:[], geraAfast:'', afast:'', cancelada:'', pareceres:[] };
+    var j = acha(ag,/^(Junta|Singular)$/); if (j) P.modo=j.s.toLowerCase();
+    var rr = acha(ag,/Realização/); if (rr){ var v=aDireita(ag,rr,14,function(i){return RE_DATA.test(i.s);}); if(v.length) P.data=v[0].s; }
+    var rd = acha(ag,/^Data$/); if (rd){ var v2=aDireita(ag,rd,6,function(i){return RE_DATA.test(i.s);}); if(v2.length) P.dataAgenda=v2[0].s; }
+    if (!P.numero){ var rn=acha(ag,/^\d{1,7} ?\/ ?\d{4}$/); if(rn) P.numero=rn.s.replace(/\s/g,''); }
+    // tipo agendado (DADOS DO AGENDAMENTO) x tipo da conclusão (LAUDO): o perito pode alterar o título ao concluir
+    function tipoAo(arr){ var rt=acha(arr,/^Tipo de Perícia$/); if(!rt) return '';
+      return norm(ordenar(aDireita(arr,rt,14,function(i){ return !/\d{2}\/\d{2}\/\d{4}/.test(i.s) && !/^\d{2}:\d{2}/.test(i.s) && !/^(Título|Número|Data de Publicação|Complemento|Documento Legal|Horário)$/.test(i.s) && i.x>rt.x+40; })).map(function(i){return i.s;}).join(' ')); }
+    P.tipoAgendado = tipoAo(ag);
+    P.tipoLaudo = tipoAo(sec['LAUDO']||[]);
+    P.tipo = P.tipoLaudo || P.tipo || P.tipoAgendado;
+    var lh = acha(sec['LAUDO']||[], /\d{2}\/\d{2}\/\d{4}/); if (lh) P.dataLaudo = (/\d{2}\/\d{2}\/\d{4}/.exec(lh.s)||[''])[0];
+    var lu = acha(ag,/^Unidade/); if (lu){ var u=aDireita(ag,lu,16,function(i){return i.x<lu.x+140;}); P.unidade=norm(ordenar(u).map(function(i){return i.s;}).join(' ')).replace(/\b(\w) (?=\w\b)/g,'$1').replace(/\s+-\s*/g,' - ').replace(/ - $/,''); }
+    (sec['CID PRINCIPAL']||[]).some(function(i){ var c=cidDe(i.s); if(c){P.cid=c;return true;} });
+    var oc = sec['OUTROS CIDS']||[];
+    oc.forEach(function(i){ var m=/^([A-Za-z]\d{2,3})(?:\s+(.*))?$/.exec(i.s); if(m && i.s!=='CID'){ var d=m[2]||''; if(!d){ var dd=aDireita(oc,i,4); if(dd.length) d=dd[0].s; } P.outrosCids.push({c:m[1].toUpperCase(), d:d}); } });
+    var cc = sec['CONCLUSÃO DA PERÍCIA']||[];
+    if (cc.length){ var res=acha(cc,/^(Não Concessão|Concessão|Não concessão)$/i) || cc[0]; P.resultado=res.s; P.conclusao=texto(cc.filter(function(i){return i!==res;}),['Conclusão']); }
+    var pg = sec['PERGUNTAS']||[];
+    pg.forEach(function(i){ if (/[?:]$/.test(i.s)) { var v=aDireita(pg,i,4); var r=v.length?v[v.length-1].s:''; if (r && r!=='-') P.perguntas.push([i.s.replace(/:$/,''), r]); } });
+    var af = sec['AFASTAMENTO']||[];
+    var ga = acha(af,/^Gera Afastamento\?$/); if (ga){ var g=aDireita(af,ga,4); if(g.length) P.geraAfast=g[0].s; }
+    var dc = acha(af,/^Dias de Afastamento Concedidos$/); if (dc){ var dv=aDireita(af,dc,4).map(function(i){return i.s;}); P.afast=dv.join(' ').replace(/^(\d+) Data Início (\S+) Data Fim (\S+)$/,'$1 dias, de $2 a $3'); }
+    var ca = sec['CANCELAMENTO']; if (ca) P.cancelada = texto(ca,['Motivo']) || 'cancelada';
+    // pareceres de outros profissionais (AVALIAÇÕES ANTERIORES → AVALIAÇÃO → CONCLUSÃO)
+    var aa = sec['AVALIAÇÕES ANTERIORES'];
+    if (aa){
+      var par = { quando:'', prof:'', formacao:'', conselho:'', unidade:'', avaliacao:'', conclusao:'' };
+      var h = acha(aa,/^PARECER /); if (h) par.quando = h.s.replace(/^PARECER\s+/,'').replace(/\s+-\s+\d{1,2}:\d{2}$/,'');
+      function campo(re, tol){ var r=acha(aa,re); if(!r) return ''; var v=aDireita(aa,r,tol||4,function(i){return i.x<r.x+260;}); return v.length? v[0].s : ''; }
+      par.formacao = campo(/^Formação$/); var cons = campo(/^Conselho$/), reg = campo(/^Registro$/);
+      par.conselho = [cons, reg].filter(Boolean).join(' ');
+      var mq = acha(aa,/^Membro do Quadro Técnico$/); if (mq){ var nm=aDireita(aa,mq,10,function(i){return i.s!=='Multiprofissional';}); if(nm.length) par.prof=nm[0].s; }
+      par.avaliacao = texto((sec['AVALIAÇÃO']||[]).filter(function(i){return i.s!=='Encaminhamento para Parecer';}),['Avaliação']);
+      par.conclusao = texto(sec['CONCLUSÃO']||[],['Conclusão']);
+      P.pareceres.push(par);
+    }
+    return P;
+  }
+
+  function ler(items){
+    var a = limpar(items), ini = [];
+    a.forEach(function(i,k){ if (i.s==='PERÍCIAS' && i.x<90) ini.push(k); });
+    var ident = {};
+    var nm = acha(a,/^Prontuário$/); if (nm){ var k=a.indexOf(nm); if (a[k+1]) ident.nome=a[k+1].s; }
+    var lista = ini.map(function(k,n){ return pericia(a.slice(k+1, n+1<ini.length ? ini[n+1] : a.length)); });
+    return { ident:ident, pericias:lista, ok: ini.length>0 };
+  }
+  function ehLicenca(P){ return /^LICEN[ÇC]A\b/i.test(P.tipo); }
+  return { ler:ler, ehLicenca:ehLicenca };
+})();
+
+/* ---- texto do resumo a partir das perícias lidas do PDF ---- */
+var PdfProntTexto = (function(){
+  var MES = {JANEIRO:'01',FEVEREIRO:'02','MARÇO':'03',MARCO:'03',ABRIL:'04',MAIO:'05',JUNHO:'06',JULHO:'07',AGOSTO:'08',SETEMBRO:'09',OUTUBRO:'10',NOVEMBRO:'11',DEZEMBRO:'12'};
+  function dataExt(s){ var m=/(\d{1,2}) DE ([A-ZÇ]+) DE (\d{4})/i.exec(s||''); return m && MES[m[2].toUpperCase()] ? ('0'+m[1]).slice(-2)+'/'+MES[m[2].toUpperCase()]+'/'+m[3] : (s||''); }
+  function frase(s){ s=(s||'').toLowerCase().replace(/\bsiass\b/g,'SIASS').replace(/\binss\b/g,'INSS'); return s.charAt(0).toUpperCase()+s.slice(1); }
+  function minus(s){ s=s||''; return s.charAt(0).toLowerCase()+s.slice(1); }
+  function cidF(c){ c=(c||'').toUpperCase(); return c.length>3 ? c.slice(0,3)+'.'+c.slice(3) : c; }
+  function ponto(s){ s=(s||'').replace(/\s+([.,;:])/g,'$1').trim(); return s && !/[.!?…]$/.test(s) ? s+'.' : s; }
+  function dataDe(P){ return P.dataLaudo || P.data || P.dataAgenda || ''; }
+  function relevantes(P){
+    // perguntas que dizem algo fora da licença (datas, processo, recomendações, reavaliação da incapacidade)
+    return P.perguntas.filter(function(q){ return !/ao final da licença/i.test(q[0]) && !/^Recomendações específicas$/i.test(q[0]) || (/^Recomendações específicas$/i.test(q[0]) && q[1]!=='-'); });
+  }
+  function filtrar(lista, o){
+    return lista.filter(function(P){ if (P.cancelada) return !!o.canceladas; if (PdfPront.ehLicenca(P)) return !!o.licencas; return true; });
+  }
+  function montar(lista, o){
+    o = o || {}; var vistos = {}, linhas = [];
+    function cid(c){ if(!c) return ''; var k=cidF(c.c); if (vistos[k] || !c.d) return k; vistos[k]=1; return k+' ('+minus(c.d.replace(/\s*-\s*síndrome de dependê$/,''))+')'; }
+    filtrar(lista, o).forEach(function(P){
+      var cab = dataDe(P) + ' – ' + frase(P.tipo);
+      var det = [P.modo, P.numero ? 'perícia '+P.numero : ''].filter(Boolean).join(', ');
+      if (det) cab += ' (' + det + ')';
+      if (P.tipoAgendado && P.tipoLaudo && P.tipoAgendado !== P.tipoLaudo) cab += ', agendada como ' + minus(frase(P.tipoAgendado));
+      if (P.cancelada){ linhas.push('- ' + cab + ': cancelada' + (P.cancelada!=='cancelada' ? ' (' + P.cancelada.replace(/\.$/,'') + ')' : '') + '.'); return; }
+      var t = [cab + ': ' + (P.resultado ? P.resultado.toLowerCase() : 'sem conclusão registrada') + '.'];
+      var cids = [cid(P.cid)].concat(P.outrosCids.map(cid)).filter(Boolean);
+      if (cids.length) t.push('CID ' + cids.join(', ') + '.');
+      if (P.conclusao) t.push('Conclusão: ' + ponto(P.conclusao));
+      relevantes(P).forEach(function(q){ t.push(q[0].replace(/\?$/,'') + ': ' + minus(q[1]) + '.'); });
+      if (/^sim$/i.test(P.geraAfast)) t.push('Gerou afastamento' + (P.afast ? ': ' + P.afast : '') + '.');
+      linhas.push('- ' + t.join(' '));
+      P.pareceres.forEach(function(r){
+        var quem = 'Parecer' + (r.formacao ? ' de ' + r.formacao.toLowerCase() : '') + (r.conselho ? ' (' + r.conselho + ')' : '');
+        var p = '  - ' + dataExt(r.quando) + ' – ' + quem + ', solicitado' + (P.modo==='junta' ? ' pela junta' : '') + ' nesta perícia.';
+        if (r.avaliacao) p += ' Avaliação: ' + ponto(r.avaliacao);
+        if (r.conclusao) p += ' Conclusão: ' + ponto(r.conclusao);
+        linhas.push(p);
+      });
+    });
+    if (!linhas.length) return '';
+    return 'Outras perícias no SIASS (prontuário em PDF):\n' + linhas.join('\n');
+  }
+  return { montar:montar, filtrar:filtrar, dataDe:dataDe, frase:frase };
+})();
+
+/* ---- interface: arrastar o PDF, ler com pdf.js (carregado da internet só na 1ª vez), mostrar e inserir no resumo ---- */
+(function(){
+  var box = document.getElementById('pdfBox'); if (!box) return;
+  var inp = document.getElementById('pdfArq'), res = document.getElementById('pdfRes'), st = document.getElementById('pdfStatus');
+  var PDFJS = [
+    ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'],
+    ['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js']
+  ];
+  var lidas = null;
+  function carregar(i){
+    return new Promise(function(ok, falha){
+      if (window.pdfjsLib) return ok(window.pdfjsLib);
+      if (i >= PDFJS.length) return falha(new Error('sem leitor de PDF'));
+      var s = document.createElement('script'); s.src = PDFJS[i][0];
+      s.onload = function(){ if (!window.pdfjsLib) return carregar(i+1).then(ok, falha); window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS[i][1]; ok(window.pdfjsLib); };
+      s.onerror = function(){ s.remove(); carregar(i+1).then(ok, falha); };
+      document.head.appendChild(s);
+    });
+  }
+  function esc(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function aviso(t, erro){ st.textContent = t; st.style.color = erro ? 'var(--alt)' : ''; }
+  async function ler(arq){
+    if (!arq) return;
+    if (!/pdf$/i.test(arq.type) && !/\.pdf$/i.test(arq.name)) return aviso('Esse arquivo não é PDF.', true);
+    aviso('Lendo o PDF neste computador…'); res.innerHTML = '';
+    try {
+      var lib = await carregar(0);
+      var doc = await lib.getDocument({ data: new Uint8Array(await arq.arrayBuffer()) }).promise, itens = [];
+      for (var p = 1; p <= doc.numPages; p++){
+        var tc = await (await doc.getPage(p)).getTextContent();
+        tc.items.forEach(function(it){ if (it.str && it.str.trim()) itens.push({ p:p, x:it.transform[4], y:it.transform[5], w:it.width, s:it.str }); });
+      }
+      doc.destroy && doc.destroy();
+      var r = PdfPront.ler(itens);
+      if (!r.ok) { lidas = null; return aviso('Não encontrei perícias neste PDF. Ele precisa ser o Prontuário exportado do SIASS (com a seção “PERÍCIAS”).', true); }
+      lidas = r.pericias; mostrar();
+    } catch (e) {
+      lidas = null;
+      aviso(/sem leitor/.test(e.message) ? 'Não foi possível carregar o leitor de PDF (pdf.js). Ele vem da internet na primeira vez: confira a conexão e tente de novo.' : 'Não consegui ler este PDF (' + e.message + ').', true);
+    }
+  }
+  function opcoes(){ return { licencas: document.getElementById('pdfLic').checked, canceladas: document.getElementById('pdfCanc').checked }; }
+  function mostrar(){
+    if (!lidas) return;
+    var o = opcoes(), vis = PdfProntTexto.filtrar(lidas, o);
+    var nLic = lidas.filter(function(P){ return !P.cancelada && PdfPront.ehLicenca(P); }).length, nCanc = lidas.filter(function(P){ return P.cancelada; }).length;
+    aviso(lidas.length + ' perícias no PDF: ' + (lidas.length - nLic - nCanc) + ' sem ser licença, ' + nLic + ' licenças, ' + nCanc + ' canceladas.');
+    var txt = PdfProntTexto.montar(lidas, o);
+    res.innerHTML = '<div class="pdflista">' + (vis.length ? vis.map(function(P){
+        var mud = P.tipoAgendado && P.tipoLaudo && P.tipoAgendado !== P.tipoLaudo;
+        return '<div class="pdfit' + (P.cancelada ? ' canc' : '') + '"><b>' + esc(PdfProntTexto.dataDe(P)) + '</b> ' + esc(PdfProntTexto.frase(P.tipo)) +
+          ' <span class="lbl">' + esc([P.modo, P.numero].filter(Boolean).join(' · ')) + '</span>' +
+          (P.cancelada ? ' <span class="tag">cancelada</span>' : P.resultado ? ' <span class="tag">' + esc(P.resultado.toLowerCase()) + '</span>' : '') +
+          (mud ? ' <span class="tag alt" title="O perito alterou o tipo ao concluir">agendada como ' + esc(PdfProntTexto.frase(P.tipoAgendado).toLowerCase()) + '</span>' : '') +
+          (P.pareceres.length ? ' <span class="tag">+ parecer de ' + esc((P.pareceres[0].formacao || 'outro profissional').toLowerCase()) + '</span>' : '') + '</div>';
+      }).join('') : '<div class="lbl">Nenhuma perícia com essas opções.</div>') + '</div>' +
+      (txt ? '<textarea class="campo" id="pdfTxt" rows="8">' + esc(txt) + '</textarea>' +
+        '<div class="pdfacoes"><button class="btn" type="button" id="pdfIns">Inserir no resumo do prontuário</button> <button class="mini" type="button" id="pdfCop">Copiar</button> <button class="mini" type="button" id="pdfLimpa">Limpar</button></div>' : '');
+    var ins = document.getElementById('pdfIns');
+    if (ins) ins.onclick = function(){ var t = document.getElementById('tPront'), add = document.getElementById('pdfTxt').value.trim(); if (!add) return; t.value = (t.value.trim() ? t.value.replace(/\s+$/,'') + '\n\n' : '') + add; t.dispatchEvent(new Event('input', { bubbles:true })); if (typeof toast === 'function') toast('Inserido no resumo do prontuário'); };
+    var cop = document.getElementById('pdfCop');
+    if (cop) cop.onclick = function(){ var v = document.getElementById('pdfTxt').value; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function(){ if (typeof toast === 'function') toast('Copiado'); }, function(){ var a = document.getElementById('pdfTxt'); a.select(); document.execCommand('copy'); }); };
+    var lim = document.getElementById('pdfLimpa');
+    if (lim) lim.onclick = function(){ lidas = null; res.innerHTML = ''; aviso(''); inp.value = ''; };
+  }
+  document.getElementById('pdfLic').onchange = mostrar;
+  document.getElementById('pdfCanc').onchange = mostrar;
+  inp.onchange = function(){ ler(inp.files[0]); };
+  ['dragenter','dragover'].forEach(function(ev){ box.addEventListener(ev, function(e){ e.preventDefault(); box.classList.add('sobre'); }); });
+  ['dragleave','drop'].forEach(function(ev){ box.addEventListener(ev, function(e){ e.preventDefault(); box.classList.remove('sobre'); }); });
+  box.addEventListener('drop', function(e){ var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) ler(f); });
+  // novo registro: esquece o PDF lido
+  var nr = document.getElementById('novoReg'); if (nr) nr.addEventListener('click', function(){ setTimeout(function(){ if (!document.getElementById('tPront').value) { lidas = null; res.innerHTML = ''; aviso(''); inp.value = ''; } }, 0); });
+})();
+
+/* ==== SIASS-PDF END ==== */
 </script>
 </body>
 </html>
