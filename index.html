@@ -194,6 +194,10 @@ footer{max-width:1440px;margin:0 auto;padding:14px 20px 28px;display:flex;flex-w
   <div class="ebody">
     <div class="chips" id="docAdd"></div>
     <div id="docList"></div>
+    <details class="ajustes"><summary class="lbl">Busca de médico no CFM: instalar o botão (uma vez)</summary>
+      <div class="bmbox" style="margin-top:6px"><a class="bm-link" id="cfmBm" href="#">🔎 CFM — Preencher e trazer</a>
+      <span class="lbl">Arraste para os favoritos. Depois: digite o CRM, clique em <b>Buscar no CFM</b>, clique neste favorito na página que abrir e em <b>Buscar</b> (ou Enviar). Nome, RQE e especialidade voltam para cá.</span></div>
+    </details>
     <details id="docExames" class="docex xp"><summary>Exames complementares <span class="lbl">(estruturado, como no Hub: escolha o grupo, clique no exame e digite o resultado)</span></summary></details>
     <textarea class="campo" id="tDocs" rows="2" placeholder="Outros documentos ou observações sobre eles (texto livre)…"></textarea>
   </div>
@@ -298,7 +302,7 @@ footer{max-width:1440px;margin:0 auto;padding:14px 20px 28px;display:flex;flex-w
 <footer>
   <span><b>Caderno do Perito</b> <span id="verFoot"></span></span>
   <span>Criado por Dr. Gustavo Coutinho de Faria, médico psiquiatra · SIASS UFCI-MG, Divisão de Saúde</span>
-  <span>Ferramenta independente, não oficial do SIASS. Página sem servidor: nada do que é digitado sai deste navegador.</span>
+  <span>Ferramenta independente, não oficial do SIASS. Página sem servidor: nenhum dado do periciado sai deste navegador.</span>
 </footer>
 <button class="btn primary" id="fab">Copiar texto</button>
 <div id="toast"></div>
@@ -806,7 +810,7 @@ return { SECTIONS, FISICO, VITAIS, EXAMES_COMUNS, EXAMES_GRUPOS, qual, novoEstad
 
 
 /* ---------- página (fluxo pericial) ---------- */
-const VERSAO = 'v0.9.4 · 08/12/2026';
+const VERSAO = 'v0.9.6 · 17/12/2026';
 const st = EXPSI.novoEstado();
 const prefs = { format:'corrido', titulo:'pericial' };  // titulo: 'nao' | 'sep' | 'pericial'
 try { const p = JSON.parse(localStorage.getItem('siassPericiaPrefs') || '{}'); if (p.format) prefs.format = p.format; if (typeof p.titulo === 'boolean') prefs.titulo = p.titulo ? 'sep' : 'nao'; else if (['nao','sep','pericial'].indexOf(p.titulo) >= 0) prefs.titulo = p.titulo; if (typeof p.psi === 'boolean') prefs.psi = p.psi; if (p.fechadas) prefs.fechadas = p.fechadas; } catch (e) {}
@@ -906,7 +910,8 @@ function docsPintar(){
       + '<button class="x" type="button" title="Remover">×</button></div>';
     if (tem('med')) h += '<div class="dl"><span class="pre">CRM</span>' + inp('crm', 'nº', 'w-crm', ' inputmode="numeric"')
       + '<select data-k="uf" class="w-uf">' + UFS.map(u => '<option' + (u === d.uf ? ' selected' : '') + '>' + u + '</option>').join('') + '</select>'
-      + inp('nome', 'médico(a): nome (preenchido se o CRM já foi usado)', 'w-nome') + inp('rqe', 'RQE (opcional)', 'w-rqe', ' inputmode="numeric"') + inp('esp', 'especialidade', 'w-esp') + '</div>';
+      + '<button class="chip" type="button" data-cfm="1" title="Abre a busca do CFM com este CRM">Buscar no CFM</button>'
+      + inp('nome', 'médico(a): nome (preenchido se o CRM já foi usado)', 'w-nome') + inp('rqe', 'RQE (opcional)', 'w-rqe', ' inputmode="numeric"') + inp('esp', 'especialidade', 'w-esp') + (d.cfm ? '<span class="pill" data-cfmsel="1">' + esc(d.cfm) + '</span>' : '') + '</div>';
     if (tem('psi')) h += '<div class="dl">' + inp('nome', 'psicólogo(a) / neuropsicólogo(a): nome', 'w-nome') + '<span class="pre">CRP</span>' + inp('crp', 'ex.: 04/12345', 'w-rqe') + '</div>';
     if (tem('livre')) h += '<div class="dl">' + inp('emit', 'emitente: nome, profissão ou instituição', 'w-nome') + '</div>';
     if (tem('cid')) {
@@ -933,31 +938,35 @@ function docsPintar(){
       const k = el.dataset.k; if (!k || k === 'tipo' || k === 'uf') return;
       if (k === 'data') mascarar(el, mascData);
       if (k === 'cid') { mascarar(el, mascCid); const desc = cidDesc(el.value); const dd = row.querySelector('[data-k=cidd]'); if (desc && (!d.cidd || d._cidAuto)) { d.cidd = desc; d._cidAuto = true; dd.value = desc; } }
-      if (k === 'dias' || k === 'crm' || k === 'rqe') el.value = el.value.replace(/\D/g, '');
+      if (k === 'dias' || k === 'crm') el.value = el.value.replace(/\D/g, '');
+      if (k === 'rqe') el.value = el.value.replace(/[^\d, e]/g, '');
       if (k === 'cidd') d._cidAuto = false;
-      d[k] = el.value;
+      d[k] = el.value; if (d.auto) delete d.auto[k];
       const inserindo = e.inputType && /^insert/.test(e.inputType) && el.selectionStart === el.value.length;
       if (inserindo) {
         const vai = f => { const n = row.querySelector('[data-k=' + f + ']') || row.querySelector('[data-m="0"]') || row.querySelector('[data-k=txt]'); if (n) { n.focus(); if (n.select && n.value) n.select(); } };
         if (k === 'data' && el.value.length === 10) vai(tem('dias') ? 'dias' : tem('med') ? 'crm' : tem('psi') ? 'nome' : tem('livre') ? 'emit' : 'txt');
         if (k === 'cid' && el.value.length === 5) vai(d.cidd ? 'txt' : 'cidd');
       }
-      if (k === 'crm') medBusca();
+      if (k === 'crm') { cfmLimpa(); medBusca(); }
       compor();
     });
+    /* CRM ou UF mudou: sai o que foi preenchido automaticamente para o CRM anterior; o digitado à mão fica */
+    function cfmLimpa(){ Object.keys(d.auto || {}).forEach(f => { d[f] = ''; row.querySelector('[data-k=' + f + ']').value = ''; }); d.auto = {}; d.cfm = ''; const p = row.querySelector('[data-cfmsel]'); if (p) p.remove(); }
     function medBusca(){
       const outro = docs.find(x => x !== d && x.crm && x.crm === d.crm && x.uf === d.uf);
       const sal = medicos[d.uf + d.crm] || {}, m = {}; ['nome','rqe','esp'].forEach(f => { m[f] = (outro && outro[f]) || sal[f] || ''; });
-      if (!m.nome && !m.rqe && !m.esp) return; ['nome','rqe','esp'].forEach(f => { if (!d[f] && m[f]) { d[f] = m[f]; row.querySelector('[data-k=' + f + ']').value = m[f]; } }); }
+      if (!m.nome && !m.rqe && !m.esp) return; ['nome','rqe','esp'].forEach(f => { if (!d[f] && m[f]) { d[f] = m[f]; (d.auto = d.auto || {})[f] = 1; row.querySelector('[data-k=' + f + ']').value = m[f]; } }); }
     row.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.f === 'p') { e.preventDefault(); d.meds.push({ n:'', p:'' }); docsPintar(); compor(); const q = $('docList').children[i].querySelectorAll('[data-f=n]'); q[q.length - 1].focus(); } });
     row.addEventListener('change', e => {
       const k = e.target.dataset.k;
       if (k === 'tipo') { d.tipo = e.target.value; docsPintar(); compor(); return; }
-      if (k === 'uf') { d.uf = e.target.value; try { localStorage.setItem('siassPericiaUF', d.uf); } catch (x) {} medBusca(); compor(); }
+      if (k === 'uf') { d.uf = e.target.value; try { localStorage.setItem('siassPericiaUF', d.uf); } catch (x) {} cfmLimpa(); medBusca(); compor(); }
       if (tem('med') && ['nome','crm','rqe','esp','uf'].indexOf(k) >= 0) medSalvar(d);
     });
     row.addEventListener('click', e => {
       if (e.target.matches('.dl > .x:not([data-mx]):not([data-cx])')) { docs.splice(i, 1); docsPintar(); compor(); }
+      else if (e.target.dataset.cfm) cfmAbrir(d);
       else if (e.target.dataset.cx != null) { d.cx.splice(+e.target.dataset.cx, 1); docsPintar(); compor(); }
       else if (e.target.dataset.cadd) { (d.cx = d.cx || []).push({ c:'', d:'', a:false }); docsPintar(); compor(); const q = $('docList').children[i].querySelectorAll('[data-f=c]'); q[q.length - 1].focus(); }
       else if (e.target.dataset.mx != null) { d.meds.splice(+e.target.dataset.mx, 1); docsPintar(); compor(); }
@@ -975,6 +984,89 @@ $('docAdd').onclick = e => {
   docs.push({ tipo:t, data:'', dias:'', nome:'', crm:'', uf:uf, rqe:'', esp:'', crp:'', emit:'', nomeDoc:'', cid:'', cidd:'', cx:[], meds:[], txt:'' }); docsPintar(); compor();
   const r = $('docList').lastElementChild; if (r) (r.querySelector('[data-k=nomeDoc]') || r.querySelector('[data-k=data]')).focus();
 };
+
+/* Busca no CFM. O formulário do portal tem reCAPTCHA: quem clica em Buscar/Enviar é o perito.
+   Caderno abre o portal → favorito pede o CRM por postMessage, preenche, espera o resultado e o devolve.
+   Só CRM e UF do médico vão ao portal; nada do periciado. */
+const CFM_ORIGEM = 'https://portal.cfm.org.br';
+let cfmPed = null, cfmWin = null;
+function cfmAbrir(d){
+  if (!d.crm) { toast('Digite o CRM primeiro'); return; }
+  cfmPed = { crm:d.crm, uf:d.uf };
+  cfmWin = window.open(CFM_ORIGEM + '/busca-medicos/', 'cfmBusca');
+  if (!cfmWin) toast('O navegador bloqueou a nova aba');
+}
+window.addEventListener('message', e => {
+  const m = e.data;
+  if (e.origin !== CFM_ORIGEM || !cfmWin || e.source !== cfmWin || !cfmPed || !m || m.app !== 'caderno-cfm') return;
+  if (m.tipo === 'pronto') { e.source.postMessage({ app:'caderno-cfm', tipo:'pedido', crm:cfmPed.crm, uf:cfmPed.uf }, CFM_ORIGEM); return; }
+  if (m.tipo !== 'medico' || m.crm !== cfmPed.crm || m.uf !== cfmPed.uf || !m.nome) return;
+  const t = (x, n) => String(x || '').slice(0, n), nome = t(m.nome, 120), rqe = t(m.rqe, 80).replace(/[^\d, e]/g, ''), esp = t(m.esp, 200), sit = t(m.sit, 60);
+  const alvo = docs.filter(x => x.crm === m.crm && x.uf === m.uf && tipoDe(x.tipo).campos.indexOf('med') >= 0);
+  alvo.forEach(x => { x.auto = x.auto || {}; x.nome = nome; x.auto.nome = 1; if (rqe) { x.rqe = rqe; x.esp = esp; x.auto.rqe = x.auto.esp = 1; }
+    x.cfm = 'CFM: ' + (sit || 'situação não lida') + (rqe ? '' : ' · sem RQE no resultado'); });
+  if (!alvo.length) return;
+  medSalvar(alvo[0]); docsPintar(); compor(); toast('Dados do CFM preenchidos');
+});
+/* Lê o texto do resultado. Ancora em "CRM: nº-UF", "Situação:" e "… RQE Nº: nº", não nas classes da página. */
+function CFM_LER(texto, crm, uf){
+  var re = /CRM\s*:?\s*([\d.]+)\s*[-\/]?\s*([A-Z]{2})\b/g, ms = [], m, achados = [];
+  while ((m = re.exec(texto))) ms.push({ i:m.index, f:re.lastIndex, n:m[1].replace(/\D/g, '').replace(/^0+/, ''), uf:m[2] });
+  ms.forEach(function(x, j){
+    if (x.n !== String(crm).replace(/^0+/, '') || x.uf !== uf) return;
+    var antes = texto.slice(j ? ms[j-1].f : 0, x.i).split('\n').map(function(l){ return l.trim(); }).filter(Boolean);
+    var nome = (antes.pop() || '').replace(/^(nome\s*:|dra?\(?a?\)?\.?\s)\s*/i, '').trim();
+    if (!/^[A-Za-zÀ-ÿ'.\- ]{5,}$/.test(nome) || nome.indexOf(' ') < 0) return;
+    var b = texto.slice(x.f, j + 1 < ms.length ? ms[j+1].i : texto.length);
+    var s = /Situa[çc][ãa]o\s*:\s*([^\n\t:]+?)(?=\s{2,}|\n|\t|$|\s+[A-ZÀ-Ü][\wÀ-ÿ\/ ]*:)/.exec(b);
+    var r = /([A-Za-zÀ-ÿ][^\n:]*?)\s*[-–(]?\s*RQE\s*(?:N\s*[º°o.]*)?\s*:?\s*(\d+)/g, esp = [], rqe = [], q;
+    while ((q = r.exec(b))) if (rqe.indexOf(q[2]) < 0) { esp.push(q[1].trim().toLowerCase()); rqe.push(q[2]); }
+    achados.push({ nome:nome, sit:s ? s[1].trim() : '', esp:esp, rqe:rqe });
+  });
+  if (!achados.length) return null;
+  achados.sort(function(a, b){ var v = function(z){ return (/^(ativ|regular)/i.test(z.sit) ? 100 : 0) + z.rqe.length; }; return v(b) - v(a); });
+  var a = achados[0], e = function(l){ return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length-1]; };
+  var nome = a.nome.toLowerCase().replace(/(^|[\s'\-])([a-zà-ÿ])/g, function(_, p, c){ return p + c.toUpperCase(); }).replace(/\s(De|Da|Do|Das|Dos|E)(?=\s)/g, function(w){ return w.toLowerCase(); });
+  return { nome:nome, sit:a.sit, esp:e(a.esp), rqe:e(a.rqe) };
+}
+/* Roda na página do CFM, pelo favorito */
+function CFM_PAG(ler){
+  if (location.hostname !== 'portal.cfm.org.br' || !document.getElementById('crm')) { alert('Abra a busca pelo botão “Buscar no CFM” do Caderno do Perito.'); return; }
+  var old = document.getElementById('cadernoCfm'); if (old) old.remove(); clearInterval(window.__cadernoCfm);
+  var p = document.createElement('div'); p.id = 'cadernoCfm';
+  p.style.cssText = 'position:fixed;z-index:2147483647;left:16px;top:16px;max-width:360px;background:#fff;color:#222;border:2px solid #0f7a5a;border-radius:10px;padding:12px 14px;font:14px/1.45 sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.25);white-space:pre-wrap';
+  document.body.appendChild(p);
+  var diz = function(t){ p.textContent = t; }, crm = document.getElementById('crm'), uf = document.getElementById('uf'), ori = null;
+  /* os cartões ficam em .busca-resultado; #resultados traz só a contagem */
+  var res = function(){ var t = ['.busca-resultado', '#resultados'].map(function(q){ return [].map.call(document.querySelectorAll(q), function(e){ return e.innerText; }).join('\n'); }); return t[0].trim() ? t[0] : t[1]; };
+  var botao = function(txt, f){ var b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.style.cssText = 'display:block;margin-top:8px;padding:4px 10px;cursor:pointer'; b.onclick = f; p.appendChild(b); };
+  var ult = '', feito = '', n = 0;
+  var vigia = function(){
+    if (++n > 900) { clearInterval(window.__cadernoCfm); return; }
+    var c = crm.value.replace(/\D/g, ''), u = uf.value, t = res(); if (!c || !u || !t.trim()) return;
+    if (t !== ult) { ult = t; return; }            /* espera o resultado parar de mudar */
+    if (t === feito) return; feito = t;
+    var r = ler(t, c, u);
+    if (!r) { diz('Não reconheci o médico CRM-' + u + ' ' + c + ' no resultado. Confira na página.'); botao('Copiar texto do resultado', function(){ navigator.clipboard.writeText(t); }); return; }
+    diz(r.nome + '\nCRM-' + u + ' ' + c + (r.rqe ? '\nRQE ' + r.rqe + ' · ' + r.esp : '\nSem RQE no resultado') + (r.sit ? '\nSituação: ' + r.sit : '') + (ori ? '\n\nEnviado ao Caderno. Pode voltar à outra aba.' : '\n\nSem ligação com o Caderno: copie os dados.'));
+    if (ori) window.opener.postMessage({ app:'caderno-cfm', tipo:'medico', crm:c, uf:u, nome:r.nome, rqe:r.rqe, esp:r.esp, sit:r.sit }, ori);
+  };
+  if (window.__cadernoCfmMsg) window.removeEventListener('message', window.__cadernoCfmMsg);
+  window.__cadernoCfmMsg = function(e){
+    var m = e.data; if (!window.opener || e.source !== window.opener || !m || m.app !== 'caderno-cfm' || m.tipo !== 'pedido') return;
+    ori = e.origin === 'null' ? '*' : e.origin;    /* 'null' = Caderno aberto como arquivo local */
+    crm.value = m.crm; if (uf.selectize) uf.selectize.setValue(m.uf); else uf.value = m.uf;
+    [crm, uf].forEach(function(x){ x.dispatchEvent(new Event('input', { bubbles:true })); x.dispatchEvent(new Event('change', { bubbles:true })); });
+    var b = document.querySelector('#buscaForm .btnPesquisar'); if (b) b.scrollIntoView({ block:'center' });
+    diz('CRM-' + m.uf + ' ' + m.crm + ' preenchido. Agora clique em BUSCAR (ou ENVIAR).');
+  };
+  window.addEventListener('message', window.__cadernoCfmMsg);
+  diz('Sem ligação com o Caderno. Preencha CRM e UF e clique em BUSCAR (ou ENVIAR).');
+  if (window.opener) window.opener.postMessage({ app:'caderno-cfm', tipo:'pronto' }, '*');
+  window.__cadernoCfm = setInterval(vigia, 700);
+}
+$('cfmBm').href = 'javascript:' + encodeURIComponent('(' + CFM_PAG.toString() + ')(' + CFM_LER.toString() + ');void 0');
+$('cfmBm').onclick = e => { e.preventDefault(); toast('Arraste para a barra de favoritos'); };
 
 /* Texto do exame (núcleo EXPSI) */
 let exameTxt = '';
